@@ -96,7 +96,7 @@
 - [x] Configure OpenAPI 3.0.3 Swagger UI at `/api-docs` and `/api-docs.json` (`src/config/swagger.js`)
 - [x] Implement layered **Health** vertical slice (`health.routes.js` → `health.controller.js` → `health.service.js` → `health.repository.js`)
 - [x] Add Vercel serverless & Edge Middleware baseline (`api/index.js`, `vercel.json`, `middleware.js`)
-- [ ] Verify Milestone 1 via **Jest + Supertest** (`npm test`) and syntax/PUML checks
+- [x] Verify Milestone 1 via **Jest + Supertest** (`npm test`) — 18/18 passed, and all 44 diagrams passed syntax check (0 errors)
 - [ ] Run live PostgreSQL migrations & seeders (`npm run db:migrate && npm run db:seed`) once `DATABASE_URL` / local PostgreSQL is provisioned
 
 **Exit Criteria:** All 11 models, 9 migrations, 4 seeders, middlewares, Swagger UI, Vercel gateway baseline, and Jest/Supertest suite pass; live PG migrate+seed pending user DB credentials.
