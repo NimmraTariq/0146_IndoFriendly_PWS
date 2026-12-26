@@ -4,6 +4,10 @@ const express = require('express');
 const healthRoutes = require('./health.routes');
 const authRoutes = require('./auth.routes');
 const meRoutes = require('./me.routes');
+const categoryRoutes = require('./category.routes');
+const tagRoutes = require('./tag.routes');
+const placeRoutes = require('./place.routes');
+const bookmarkRoutes = require('./bookmark.routes');
 
 const router = express.Router();
 
@@ -14,7 +18,12 @@ router.use('/health', healthRoutes);
 router.use('/auth', authRoutes);
 router.use('/me', meRoutes);
 
-// Milestone 3: router.use('/categories', categoryRoutes); router.use('/tags', tagRoutes); router.use('/places', placeRoutes); router.use('/bookmarks', bookmarkRoutes);
+// Milestone 3: Local Guide, Categories, Tags (M:N) & Bookmarks CRUDS
+router.use('/categories', categoryRoutes);
+router.use('/tags', tagRoutes);
+router.use('/places', placeRoutes);
+router.use('/bookmarks', bookmarkRoutes);
+
 // Milestone 4: router.use('/ai', aiRoutes); router.use('/chat', chatRoutes);
 // Milestone 5: router.use('/media', mediaRoutes);
 

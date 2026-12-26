@@ -134,6 +134,48 @@ const options = {
             refreshToken: { type: 'string' },
           },
         },
+        CategoryInput: {
+          type: 'object',
+          required: ['name', 'group_type', 'description'],
+          properties: {
+            name: { type: 'string', example: 'Halal Bakeries' },
+            group_type: { type: 'string', enum: ['GROCERY', 'CLOTHING', 'RESTAURANT'], example: 'RESTAURANT' },
+            description: { type: 'string', example: 'Affordable bakeries popular with international students.' },
+          },
+        },
+        TagInput: {
+          type: 'object',
+          required: ['name'],
+          properties: {
+            name: { type: 'string', example: 'Student Favorite' },
+            slug: { type: 'string', example: 'student-favorite' },
+          },
+        },
+        PlaceInput: {
+          type: 'object',
+          required: ['name', 'category_id', 'address', 'area', 'description', 'price_level'],
+          properties: {
+            name: { type: 'string', example: 'Pasar Gamping' },
+            category_id: { type: 'integer', example: 1 },
+            address: { type: 'string', example: 'Jl. Wates Km 4.5, Gamping' },
+            area: { type: 'string', example: 'Gamping' },
+            description: { type: 'string', example: 'Traditional market near UMY.' },
+            price_level: { type: 'string', enum: ['BUDGET', 'MODERATE', 'PREMIUM'], example: 'BUDGET' },
+            country_or_cuisine: { type: 'string', nullable: true, example: 'Indonesia' },
+            taste_tag: { type: 'string', nullable: true, example: 'spicy' },
+            opening_hours: { type: 'string', nullable: true, example: '04:00 - 15:00' },
+            contact_info: { type: 'string', nullable: true, example: null },
+            tagIds: { type: 'array', items: { type: 'integer' }, example: [1, 2] },
+          },
+        },
+        BookmarkInput: {
+          type: 'object',
+          required: ['place_id'],
+          properties: {
+            place_id: { type: 'integer', example: 1 },
+            note: { type: 'string', nullable: true, example: 'Best spot for fresh spices.' },
+          },
+        },
       },
     },
   },
