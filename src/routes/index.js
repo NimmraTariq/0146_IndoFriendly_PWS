@@ -10,6 +10,7 @@ const placeRoutes = require('./place.routes');
 const bookmarkRoutes = require('./bookmark.routes');
 const aiRoutes = require('./ai.routes');
 const chatRoutes = require('./chat.routes');
+const mediaRoutes = require('./media.routes');
 
 const router = express.Router();
 
@@ -30,6 +31,7 @@ router.use('/bookmarks', bookmarkRoutes);
 router.use('/ai', aiRoutes);
 router.use('/chat', chatRoutes);
 
-// Milestone 5: router.use('/media', mediaRoutes);
+// Milestone 5: Multer File Upload & Media CRUDS
+router.use('/media', mediaRoutes);
 
 module.exports = router;

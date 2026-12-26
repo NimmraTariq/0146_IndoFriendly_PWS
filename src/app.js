@@ -1,5 +1,6 @@
 'use strict';
 
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -50,6 +51,11 @@ app.use(
     customJs: SWAGGER_JS_URLS,
   })
 );
+
+// Serve local uploads directory in non-Vercel environments
+if (process.env.VERCEL !== '1') {
+  app.use('/uploads', express.static(path.resolve(env.storage.uploadDir || 'uploads')));
+}
 
 // Global rate limiter for versioned API
 app.use('/api/v1', apiLimiter, apiV1Routes);
