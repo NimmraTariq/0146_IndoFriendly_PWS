@@ -176,6 +176,35 @@ const options = {
             note: { type: 'string', nullable: true, example: 'Best spot for fresh spices.' },
           },
         },
+        AiAskInput: {
+          type: 'object',
+          required: ['question'],
+          properties: {
+            topic: { type: 'string', enum: ['TRANSLATION', 'CULTURE'], default: 'TRANSLATION' },
+            question: { type: 'string', example: 'How do students casually say I am hungry?' },
+          },
+        },
+        ChatSessionInput: {
+          type: 'object',
+          required: ['title'],
+          properties: {
+            title: { type: 'string', example: 'Ordering at Warung' },
+            source_lang: { type: 'string', default: 'en', example: 'en' },
+            target_lang: { type: 'string', default: 'id', example: 'id' },
+            mode: {
+              type: 'string',
+              enum: ['CASUAL_TRANSLATE', 'FORMAL_TRANSLATE', 'CULTURE_BUDDY'],
+              default: 'CASUAL_TRANSLATE',
+            },
+          },
+        },
+        ChatMessageInput: {
+          type: 'object',
+          required: ['text'],
+          properties: {
+            text: { type: 'string', example: 'Can I have iced tea without sugar?' },
+          },
+        },
       },
     },
   },

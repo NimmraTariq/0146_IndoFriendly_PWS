@@ -8,6 +8,8 @@ const categoryRoutes = require('./category.routes');
 const tagRoutes = require('./tag.routes');
 const placeRoutes = require('./place.routes');
 const bookmarkRoutes = require('./bookmark.routes');
+const aiRoutes = require('./ai.routes');
+const chatRoutes = require('./chat.routes');
 
 const router = express.Router();
 
@@ -24,7 +26,10 @@ router.use('/tags', tagRoutes);
 router.use('/places', placeRoutes);
 router.use('/bookmarks', bookmarkRoutes);
 
-// Milestone 4: router.use('/ai', aiRoutes); router.use('/chat', chatRoutes);
+// Milestone 4: AI Assistant & Multi-Turn AI Translator Chat CRUDS
+router.use('/ai', aiRoutes);
+router.use('/chat', chatRoutes);
+
 // Milestone 5: router.use('/media', mediaRoutes);
 
 module.exports = router;
