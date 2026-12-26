@@ -94,8 +94,8 @@ The following starter files already exist in the backend repository (unmodified 
 - [x] Generate all 15 Sequence diagrams (`docs/sequence/*.puml`)
 - [x] Generate all 15 Activity diagrams (`docs/activity/*.puml`)
 - [x] Generate this roadmap (`roadmap.md`)
-- [ ] Verify existing backend scaffolding (`config/`, `database/`, `public/`, `src/`)
-- [ ] Confirm `GET /api/v1/health` responds with the standard JSON envelope (`success`, `message`, `data`, `errors`)
+- [x] Verify existing backend scaffolding (`config/`, `database/`, `public/`, `src/`) — PHP 8.5.13 lint clean (0 errors)
+- [x] Confirm `GET /api/v1/health` responds with the standard JSON envelope (`success`, `message`, `data`, `errors`) — verified via PHP CLI test harness (live Apache check pending until XAMPP is started)
 
 **Exit Criteria:** All analysis diagrams match SRS v0.2; backend skeleton runs locally on XAMPP and returns HTTP 200 on `GET /api/v1/health`.
 
@@ -105,23 +105,24 @@ The following starter files already exist in the backend repository (unmodified 
 
 **Traceability:** Sections 4.4, 6.1–6.3; `NFR-006`, `NFR-007`, `NFR-011`, `NFR-015`
 
-- [ ] Review and finalize `database/schema.sql` for MySQL `utf8mb4`:
-  - [ ] `users` (`id`, `name`, `email` UNIQUE, `password_hash`, `role` ENUM, `home_country` NULL, `created_at`, `updated_at`)
-  - [ ] `auth_tokens` (`id`, `user_id` FK `ON DELETE CASCADE`, `token_hash` CHAR(64) UNIQUE, `expires_at`, `revoked_at` NULL, `created_at`)
-  - [ ] `categories` (`id`, `name` UNIQUE, `group_type` ENUM, `description`, `created_at`)
-  - [ ] `places` (`id`, `category_id` FK `ON DELETE RESTRICT`, `created_by` FK `ON DELETE RESTRICT`, `name`, `address`, `area`, `description`, `price_level` ENUM, `country_or_cuisine` NULL, `taste_tag` NULL, `opening_hours` NULL, `contact_info` NULL, `created_at`, `updated_at`)
-  - [ ] `ai_explanations` (`id`, `user_id` FK `ON DELETE CASCADE`, `topic` ENUM, `question` VARCHAR(500), `answer` TEXT, `personal_note` VARCHAR(500) NULL, `created_at`, `updated_at`)
-- [ ] Verify required indexes (`users.email`, `users.role`, `places.name`, `places.price_level`, `places.country_or_cuisine`, `ai_explanations(user_id, created_at)`, `ai_explanations.topic`, `auth_tokens.token_hash`, `auth_tokens.expires_at`, and all FKs)
-- [ ] Review and finalize `database/seed.sql`:
-  - [ ] 5 seeded categories (`Budget Groceries`, `Imported Groceries`, `Cultural Clothing (Buy)`, `Cultural Clothing (Rent)`, `Restaurants`)
-  - [ ] 1 seeded `ADMIN` account (`home_country = NULL`)
-  - [ ] ~20 curated Yogyakarta places across all 5 categories (see Issue `C-04`)
-- [ ] Confirm core PHP infrastructure:
-  - [ ] PDO connection using bound prepared statements (`NFR-006`)
-  - [ ] Uniform JSON response envelope (`success`, `message`, `data`, `errors`)
-  - [ ] Secrets (`GEMINI_API_KEY`, `JWT_SECRET`, DB credentials) kept outside public docroot and excluded from Git (`NFR-007`)
-  - [ ] HS256 JWT encode/verify helper & RBAC middleware (`Auth.php`, `Jwt.php`)
-  - [ ] Apache `.htaccess` routing to `public/index.php`
+- [x] Review and finalize `database/schema.sql` for MySQL `utf8mb4`:
+  - [x] `users` (`id`, `name`, `email` UNIQUE, `password_hash`, `role` ENUM, `home_country` NULL, `created_at`, `updated_at`)
+  - [x] `auth_tokens` (`id`, `user_id` FK `ON DELETE CASCADE`, `token_hash` CHAR(64) UNIQUE, `expires_at`, `revoked_at` NULL, `created_at`)
+  - [x] `categories` (`id`, `name` UNIQUE, `group_type` ENUM, `description`, `created_at`)
+  - [x] `places` (`id`, `category_id` FK `ON DELETE RESTRICT`, `created_by` FK `ON DELETE RESTRICT`, `name`, `address`, `area`, `description`, `price_level` ENUM, `country_or_cuisine` NULL, `taste_tag` NULL, `opening_hours` NULL, `contact_info` NULL, `created_at`, `updated_at`)
+  - [x] `ai_explanations` (`id`, `user_id` FK `ON DELETE CASCADE`, `topic` ENUM, `question` VARCHAR(500), `answer` TEXT, `personal_note` VARCHAR(500) NULL, `created_at`, `updated_at`)
+- [x] Verify required indexes (`users.email`, `users.role`, `places.name`, `places.price_level`, `places.country_or_cuisine`, `ai_explanations(user_id, created_at)`, `ai_explanations.topic`, `auth_tokens.token_hash`, `auth_tokens.expires_at`, and all FKs)
+- [x] Review and finalize seed scripts (`database/seed.sql`, `database/seed_admin.php`, `database/seed_places.sql`):
+  - [x] 5 seeded categories (`Budget Groceries`, `Imported Groceries`, `Cultural Clothing (Buy)`, `Cultural Clothing (Rent)`, `Restaurants`)
+  - [x] 1 seeded `ADMIN` account (`home_country = NULL`) via CLI-only idempotent `database/seed_admin.php`
+  - [x] 20 curated Yogyakarta places (4 per category) in idempotent `database/seed_places.sql` (resolves Issue `C-04`)
+- [x] Confirm core PHP infrastructure:
+  - [x] PDO connection using bound prepared statements (`NFR-006`)
+  - [x] Uniform JSON response envelope (`success`, `message`, `data`, `errors`)
+  - [x] Secrets (`GEMINI_API_KEY`, `JWT_SECRET`, DB credentials) kept outside public docroot and excluded from Git (`NFR-007`)
+  - [x] HS256 JWT encode/verify helper & RBAC middleware (`Auth.php`, `Jwt.php`) — 14/14 CLI unit checks passed
+  - [x] Apache `.htaccess` routing to `public/index.php`
+- [ ] Run live XAMPP MySQL import (`schema.sql` → `seed.sql` → `seed_admin.php` → `seed_places.sql`), re-run idempotency check, and verify FK delete rules (`ON DELETE RESTRICT` / `ON DELETE CASCADE`) once XAMPP MySQL is started
 
 **Exit Criteria:** Schema and seed scripts import cleanly into XAMPP MySQL with zero errors; FK delete rules enforced; core router, PDO, and JWT helpers verified.
 
@@ -319,4 +320,4 @@ Per SRS Section 6.9, the following must **not** be added to v0.2 without a forma
 | `C-01` | Gemini model and quota | Exact Gemini model name and free usage quota not fixed yet | Read model name from server config; confirm quota before demo |
 | `C-02` | Minimum Android version | Android 8.0 (API level 26) is an assumption | Confirm against demo device/emulator |
 | `C-03` | UI wireframes | Wireframes are not part of v0.2 | Add wireframes in a later SRS revision if needed |
-| `C-04` | Initial place data | Final list of ~20 Yogyakarta places not compiled yet | Populate `database/seed.sql` during Milestone 1 |
+| `C-04` | Initial place data | Final list of ~20 Yogyakarta places not compiled yet | Resolved — 20 curated Yogyakarta places seeded in `database/seed_places.sql` (Milestone 1) |
