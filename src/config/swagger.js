@@ -72,6 +72,67 @@ const options = {
             },
           },
         },
+        UserProfile: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 1 },
+            name: { type: 'string', example: 'Nimra Tariq' },
+            email: { type: 'string', format: 'email', example: 'nimra@example.com' },
+            role: { type: 'string', enum: ['ADMIN', 'STUDENT'], example: 'STUDENT' },
+            home_country: { type: 'string', nullable: true, example: 'Pakistan' },
+            avatar_url: { type: 'string', nullable: true, example: null },
+            created_at: { type: 'string', format: 'date-time' },
+            updated_at: { type: 'string', format: 'date-time' },
+          },
+        },
+        RegisterRequest: {
+          type: 'object',
+          required: ['name', 'email', 'home_country', 'password'],
+          properties: {
+            name: { type: 'string', minLength: 2, maxLength: 100, example: 'Aisha Rahman' },
+            email: { type: 'string', format: 'email', maxLength: 191, example: 'aisha@example.com' },
+            home_country: { type: 'string', minLength: 2, maxLength: 80, example: 'Malaysia' },
+            password: { type: 'string', minLength: 8, example: 'Student123' },
+          },
+        },
+        LoginRequest: {
+          type: 'object',
+          required: ['email', 'password'],
+          properties: {
+            email: { type: 'string', format: 'email', example: 'aisha@example.com' },
+            password: { type: 'string', example: 'Student123' },
+          },
+        },
+        LoginResponse: {
+          type: 'object',
+          properties: {
+            accessToken: { type: 'string' },
+            refreshToken: { type: 'string' },
+            role: { type: 'string', enum: ['ADMIN', 'STUDENT'], example: 'STUDENT' },
+            profile: { $ref: '#/components/schemas/UserProfile' },
+          },
+        },
+        RefreshRequest: {
+          type: 'object',
+          required: ['refreshToken'],
+          properties: {
+            refreshToken: { type: 'string' },
+          },
+        },
+        RefreshResponse: {
+          type: 'object',
+          properties: {
+            accessToken: { type: 'string' },
+            refreshToken: { type: 'string' },
+          },
+        },
+        LogoutRequest: {
+          type: 'object',
+          required: ['refreshToken'],
+          properties: {
+            refreshToken: { type: 'string' },
+          },
+        },
       },
     },
   },
