@@ -6,6 +6,7 @@ const request = require('supertest');
 
 const app = require('../../src/app');
 const { sequelize, models } = require('../../src/database');
+const healthRepository = require('../../src/repositories/health.repository');
 const ApiError = require('../../src/utils/ApiError');
 const {
   signAccessToken,
@@ -34,6 +35,14 @@ function createMockRes() {
 }
 
 describe('Milestone 1 — Core Express App, Swagger & Security Headers', () => {
+  beforeEach(() => {
+    jest.spyOn(healthRepository, 'pingDatabase').mockResolvedValue('connected');
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   test('GET /api/v1/health returns 200 with standard envelope & headers', async () => {
     const res = await request(app).get('/api/v1/health');
     expect(res.status).toBe(200);

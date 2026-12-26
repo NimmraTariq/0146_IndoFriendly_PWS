@@ -5,6 +5,7 @@ const path = require('path');
 const vm = require('vm');
 const request = require('supertest');
 const app = require('../../src/app');
+const healthRepository = require('../../src/repositories/health.repository');
 
 function loadEdgeMiddleware() {
   const filePath = path.resolve(__dirname, '../../middleware.js');
@@ -20,6 +21,14 @@ function loadEdgeMiddleware() {
 
 describe('Milestone 6 — Gateway Edge Middleware & Security Compliance', () => {
   const edge = loadEdgeMiddleware();
+
+  beforeEach(() => {
+    jest.spyOn(healthRepository, 'pingDatabase').mockResolvedValue('connected');
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
   test('Edge middleware handles OPTIONS CORS preflight with 204', () => {
     const req = { method: 'OPTIONS', url: 'https://api.example.com/api/v1/places', headers: new Headers() };

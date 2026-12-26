@@ -53,7 +53,7 @@
 - [x] **9 versioned PostgreSQL migrations** + **4 idempotent seeders** (5 categories, 10 tags, 1 bcrypt `ADMIN`, 20 Yogyakarta places + M:N links)
 - [x] Core utils/middlewares, Swagger `/api-docs` (Vercel CDN assets + POSIX glob fix), layered Health slice, `api/index.js`, `vercel.json`, `middleware.js`
 - [x] Verified via Jest + Supertest (`tests/milestone1/milestone1.test.js`)
-- [ ] Run live `npm run db:migrate && npm run db:seed` against your Supabase/PostgreSQL instance (requires user `.env`)
+- [x] Run live `npm run db:migrate && npm run db:seed` against Supabase PostgreSQL (verified idempotent: `Category=5, Tag=10, User=1, Place=20, PlaceTag=63`, `database: "connected"`)
 
 ### Milestone 2: Authentication, Session Management & RBAC API (`UC-01`–`UC-03`) — **DONE**
 - [x] `validate.js` & `auth.validator.js` (rejects `role` injection with `422`)
