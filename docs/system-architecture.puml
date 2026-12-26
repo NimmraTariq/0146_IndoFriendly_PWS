@@ -1,0 +1,40 @@
+@startuml
+title Figure B-2. System Architecture Diagram
+
+actor "International Student" as Student
+actor "Admin" as Admin
+
+rectangle "Android Application (Kotlin, Jetpack Compose)" as Android {
+  rectangle "Jetpack Compose UI\n+ Navigation Compose" as UI
+  rectangle "ViewModel (MVVM)\nStateFlow UI state" as VM
+  rectangle "Repository" as Repo
+  database "Retrofit + OkHttp\n(Authenticator refreshes\ntokens)" as Retrofit
+  database "DataStore\naccess and refresh token" as DataStore
+  database "Local File Storage\nexported .txt files" as LocalStorage
+
+  UI --> VM
+  VM --> Repo
+  Repo --> Retrofit
+  Repo --> DataStore
+  Repo --> LocalStorage
+}
+
+rectangle "Backend Server (XAMPP: Apache + PHP 8 + MySQL)" as Backend {
+  rectangle "PHP REST API\nRouter + Controllers" as Router
+  rectangle "Auth Middleware\nJWT + role check" as AuthMW
+  rectangle "Modules:\nAuth, Categories,\nPlaces, AI" as Modules
+  database "MySQL Database" as MySQL
+
+  Router -> AuthMW
+  AuthMW -> Modules
+  Modules -> MySQL
+}
+
+rectangle "Gemini API\n(Google, HTTPS)" as Gemini
+
+Student --> Android
+Admin --> Android
+Android --> Backend : "HTTP + JSON\nBearer JWT"
+Backend --> Gemini : "HTTPS\nAPI key kept on server"
+
+@enduml

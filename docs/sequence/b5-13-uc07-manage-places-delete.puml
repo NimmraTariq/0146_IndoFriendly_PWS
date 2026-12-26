@@ -1,0 +1,34 @@
+@startuml
+title Figure B-17. Sequence Diagram for UC-07 Manage Places (part 3 of 3): delete place
+
+autonumber
+
+actor Admin
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+Admin -> UI : Tap Delete on a place
+UI --> Admin : Ask for confirmation
+Admin -> UI : Confirm
+UI -> VM : onDeletePlace(id)
+VM -> Repo : deletePlace(id)
+Repo -> API : DELETE /api/v1/places/{id}\n(Bearer JWT)
+API -> API : Verify JWT,\nrequire role ADMIN
+API -> DB : DELETE FROM places\nWHERE id = ?
+
+alt Place not found
+  DB --> API : 0 rows affected
+  API --> Repo : 404 Not Found
+  Repo --> VM : Error
+  VM --> UI : Show "Place not found"
+else Deleted
+  DB --> API : OK
+  API --> Repo : 200 Deleted
+  Repo --> VM : Success
+  VM --> UI : Remove place from list
+end
+
+@enduml

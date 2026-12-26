@@ -1,0 +1,35 @@
+@startuml
+title Figure B-5. Sequence Diagram for UC-01 Register
+
+autonumber
+
+actor Student
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+Student -> UI : Enter name, email, home country,\npassword, confirm password
+UI -> VM : onRegisterClicked(form)
+VM -> VM : Validate fields (on error show\nmessages and stop)
+VM -> Repo : register(form)
+Repo -> API : POST /api/v1/auth/register\n(JSON)
+API -> API : Validate fields,\nforce role = STUDENT
+API -> DB : SELECT user WHERE email = ?
+DB --> API : Result
+
+alt Invalid fields or email already registered
+  API --> Repo : 422 (field errors) or 409\n(email exists)
+  Repo --> VM : Error
+  VM --> UI : Show error messages
+else Valid and email available
+  API -> API : password_hash()\n(bcrypt)
+  API -> DB : INSERT users (role = STUDENT)
+  DB --> API : New user id
+  API --> Repo : 201 Created (profile)
+  Repo --> VM : Success
+  VM --> UI : Navigate to Login with\nsuccess message
+end
+
+@enduml

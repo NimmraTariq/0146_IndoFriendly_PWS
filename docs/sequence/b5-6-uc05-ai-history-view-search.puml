@@ -1,0 +1,34 @@
+@startuml
+title Figure B-10. Sequence Diagram for UC-05 Manage AI History (part 1 of 3): view and search
+
+autonumber
+
+actor Student
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+Student -> UI : Open History tab
+UI -> VM : loadHistory(keyword, topic)
+VM -> Repo : getHistory(keyword, topic)
+Repo -> API : GET /api/v1/ai/history?q=&topic=\n(Bearer JWT)
+API -> API : Verify JWT,\nrequire role STUDENT
+API -> DB : SELECT entries WHERE\nuser_id = me AND filters
+DB --> API : Rows (newest first)
+API --> Repo : 200 list
+Repo --> VM : Success(list)
+
+alt No entries
+  VM --> UI : Show empty state
+else Entries found
+  VM --> UI : Show history list
+end
+
+Student -> UI : Type keyword or pick topic\nfilter
+UI -> VM : loadHistory(keyword, topic)
+note over Repo, DB : Same GET request with the new q and topic values
+VM --> UI : Show matching entries
+
+@enduml

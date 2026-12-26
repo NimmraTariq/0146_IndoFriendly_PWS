@@ -1,0 +1,40 @@
+@startuml
+title Figure B-34. Activity Diagram for UC-08 Export AI History to Local File (part 2 of 2): view exported files
+
+|Student|
+start
+:Open Exported Files;
+
+|Android App|
+:List files in the\nexport folder;
+
+|Local File Storage|
+:Return file names and\ndates;
+
+|Android App|
+if (Any exported\nfiles?) then (No)
+  |Student|
+  :See empty state;
+  stop
+else (Yes)
+  |Android App|
+  :Show the list of files;
+  |Student|
+  :Select a file;
+  |Android App|
+  :Request the file text;
+  |Local File Storage|
+  :Read the file as UTF-8;
+  |Android App|
+  if (File readable?) then (Yes)
+    |Student|
+    :Read the content in\nthe app;
+    stop
+  else (No)
+    |Android App|
+    #MistyRose:Show 'Cannot open\nfile';
+    stop
+  endif
+endif
+
+@enduml

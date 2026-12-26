@@ -1,0 +1,35 @@
+@startuml
+title Figure B-20. Activity Diagram for UC-01 Register
+
+|Student|
+start
+:Open Register screen;\nenter name, email,\npassword;
+
+|Android App|
+:Validate input on the\ndevice;
+if (Input valid?) then (Yes)
+  |PHP API|
+  :Receive POST\n/auth/register;\nvalidate fields;
+  |MySQL|
+  :Check whether the\nemail is already used;
+  |PHP API|
+  if (Fields valid and\nemail free?) then (Yes)
+    |MySQL|
+    :Insert user (role\nStudent, hashed\npassword);
+    |PHP API|
+    :Return 201 with the\nuser data;
+    |Android App|
+    :Show success; open the\nLogin screen;
+    stop
+  else (No)
+    |Android App|
+    #MistyRose:Show error message\n(422 or 409);
+    stop
+  endif
+else (No)
+  |Android App|
+  #MistyRose:Show error message\n(422 or 409);
+  stop
+endif
+
+@enduml

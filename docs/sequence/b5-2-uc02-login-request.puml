@@ -1,0 +1,37 @@
+@startuml
+title Figure B-6. Sequence Diagram for UC-02 Login (part 1 of 2): login request
+
+autonumber
+
+actor User
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+User -> UI : Enter email and password,\ntap Login
+UI -> VM : onLoginClicked(email, password)
+VM -> Repo : login(email, password)
+Repo -> API : POST /api/v1/auth/login
+API -> DB : SELECT user WHERE email = ?
+DB --> API : User record
+
+alt Unknown email or wrong password
+  API --> Repo : 401 Invalid email or\npassword
+  Repo --> VM : Error
+  VM --> UI : Show error message
+else Valid credentials
+  API -> API : Create JWT (15 min) and\nrefresh token (7 days)
+  API -> DB : INSERT auth_tokens\n(token hash, expiry)
+  API --> Repo : 200 accessToken,\nrefreshToken, role, profile
+  Repo -> Repo : Save tokens in\nDataStore
+  Repo --> VM : Success(role)
+  alt role = ADMIN
+    VM --> UI : Navigate to Admin home\n(Manage Places)
+  else role = STUDENT
+    VM --> UI : Navigate to Student home\n(Assistant)
+  end
+end
+
+@enduml

@@ -1,0 +1,36 @@
+@startuml
+title Figure B-21. Activity Diagram for UC-02 Login (part 1 of 2): login request
+
+|Student|
+start
+:Open Login screen;\nenter email and\npassword;
+
+|Android App|
+:Validate input on the\ndevice;
+if (Input valid?) then (Yes)
+  |PHP API|
+  :Receive POST\n/auth/login;
+  |MySQL|
+  :Find the user by email;
+  |PHP API|
+  if (User found and\npassword correct?) then (Yes)
+    |MySQL|
+    :Store hash of the new\nrefresh token;
+    |PHP API|
+    :Return 200 with access\nand refresh token;
+    |Android App|
+    :Save both tokens in\nDataStore;
+    :Open home screen of\nthe role (Admin:\nPlaces, Student: Home);
+    stop
+  else (No)
+    |Android App|
+    #MistyRose:Show error message\n(field errors or invalid\nemail or password);
+    stop
+  endif
+else (No)
+  |Android App|
+  #MistyRose:Show error message\n(field errors or invalid\nemail or password);
+  stop
+endif
+
+@enduml

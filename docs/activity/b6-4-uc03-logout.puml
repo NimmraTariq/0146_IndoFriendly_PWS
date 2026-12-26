@@ -1,0 +1,28 @@
+@startuml
+title Figure B-23. Activity Diagram for UC-03 Logout
+
+|Student|
+start
+:Tap Logout (Student or\nAdmin);
+
+|Android App|
+:Send POST /auth/logout\nwith the refresh token;
+
+if (Server responds?) then (200)
+  |PHP API|
+  :Receive request;
+  |MySQL|
+  :Revoke the refresh\ntoken if it exists;
+  |PHP API|
+  :Return 200 (also if\nalready revoked);
+else (No response)
+  |Android App|
+  note right: No response from server;\nproceed to clear local tokens
+endif
+
+|Android App|
+:Delete both tokens\nfrom DataStore;
+:Open Login screen;
+stop
+
+@enduml

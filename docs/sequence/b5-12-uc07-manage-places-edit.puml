@@ -1,0 +1,39 @@
+@startuml
+title Figure B-16. Sequence Diagram for UC-07 Manage Places (part 2 of 3): edit place
+
+autonumber
+
+actor Admin
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+Admin -> UI : Tap Edit on a place, change\nfields, tap Save
+UI -> VM : onSavePlace(id, form)
+VM -> VM : Validate form\n(client side)
+VM -> Repo : updatePlace(id, form)
+Repo -> API : PATCH /api/v1/places/{id}\n(Bearer JWT)
+API -> API : Verify JWT,\nrequire role\nADMIN, validate\nfields
+
+alt Invalid fields
+  API --> Repo : 422 Unprocessable (errors)
+  Repo --> VM : Error(fields)
+  VM --> UI : Show field errors
+else Valid
+  API -> DB : UPDATE places WHERE id\n= ?
+  alt Place not found
+    DB --> API : 0 rows affected
+    API --> Repo : 404 Not Found
+    Repo --> VM : Error
+    VM --> UI : Show "Place not found"
+  else Updated
+    DB --> API : OK
+    API --> Repo : 200 updated place
+    Repo --> VM : Success
+    VM --> UI : Refresh list
+  end
+end
+
+@enduml

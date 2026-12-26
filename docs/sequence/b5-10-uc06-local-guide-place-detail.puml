@@ -1,0 +1,32 @@
+@startuml
+title Figure B-14. Sequence Diagram for UC-06 Browse and Search Local Guide (part 2 of 2): place detail
+
+autonumber
+
+actor User
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+User -> UI : Tap a place in the list
+UI -> VM : loadPlace(id)
+VM -> Repo : getPlace(id)
+Repo -> API : GET /api/v1/places/{id}\n(Bearer JWT)
+API -> API : Verify JWT (any\nvalid role)
+API -> DB : SELECT place JOIN\ncategory WHERE id = ?
+
+alt Place not found
+  DB --> API : No row
+  API --> Repo : 404 Not Found
+  Repo --> VM : Error
+  VM --> UI : Show "Place not found"
+else Place found
+  DB --> API : Place row
+  API --> Repo : 200 place detail
+  Repo --> VM : Success(place)
+  VM --> UI : Show name, category,\naddress, area, price, hours,\nnotes
+end
+
+@enduml

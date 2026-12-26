@@ -1,0 +1,38 @@
+@startuml
+title Figure B-9. Sequence Diagram for UC-04 Ask AI
+
+autonumber
+
+actor Student
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+participant "Gemini API" as Gemini
+
+Student -> UI : Choose topic, type question,\ntap Ask
+UI -> VM : onAsk(question, topic)
+VM -> VM : Validate (1 to 500 characters,\nelse show error)
+VM -> Repo : ask(question, topic)
+Repo -> API : POST /api/v1/ai/ask (Bearer JWT)
+API -> API : Verify JWT,\nrequire role STUDENT
+API -> API : Build prompt (casual\nIndonesian instruction +\nquestion)
+API -> Gemini : generateContent (API key stored on server)
+
+alt Gemini error or timeout
+  Gemini --x API : Error or no response
+  API --> Repo : 502 or 504 AI service\nunavailable (nothing saved)
+  Repo --> VM : Error
+  VM --> UI : Show error and Retry button
+else Answer received
+  Gemini --> API : Answer text
+  API -> DB : INSERT ai_explanations\n(user_id, topic, question, answer)
+  DB --> API : id, created_at
+  API --> Repo : 201 Created (entry)
+  Repo --> VM : Success(entry)
+  VM --> UI : Show answer and AI\ndisclaimer
+  UI --> Student : Display answer
+end
+
+@enduml

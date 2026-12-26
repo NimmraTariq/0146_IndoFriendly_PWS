@@ -1,0 +1,35 @@
+@startuml
+title Figure B-28. Activity Diagram for UC-06 Browse and Search Local Guide (part 1 of 2): list and filter
+
+|Student or Admin|
+start
+:Open Guide (Admin:\nPlaces); optionally\nset keyword, category,\nprice level;
+
+|Android App|
+:Show loading; GET\n/categories and GET\n/places with filters;
+
+|PHP API|
+if (JWT valid (any\nrole)?) then (No)
+  |Android App|
+  #MistyRose:Show error (401);
+  |Student or Admin|
+  stop
+else (Yes)
+  |MySQL|
+  :SELECT categories and\nplaces (filters\ncombined with AND);
+  |PHP API|
+  :Return 200 with\ncategories and places;
+  |Android App|
+  if (Any places match?) then (No)
+    |Student or Admin|
+    :See empty state;
+    note right: User may change filters
+    stop
+  else (Yes)
+    |Android App|
+    :Show category chips\nand place list;
+    stop
+  endif
+endif
+
+@enduml

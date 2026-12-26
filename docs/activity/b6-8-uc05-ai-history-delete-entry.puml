@@ -1,0 +1,43 @@
+@startuml
+title Figure B-27. Activity Diagram for UC-05 Manage AI History (part 3 of 3): delete entry
+
+|Student|
+start
+:Tap Delete on an own\nentry;
+
+|Android App|
+:Show confirmation\ndialog;
+
+|Student|
+if (Confirm deletion?) then (No (Cancel))
+  :Dialog closes; nothing\nis changed;
+  stop
+else (Yes)
+  |Android App|
+  :Send DELETE\n/ai/history/{id};
+  |PHP API|
+  if (JWT valid and\nrole Student?) then (No)
+    |Android App|
+    #MistyRose:Show error (401, 403\nor 404);
+    stop
+  else (Yes)
+    |MySQL|
+    :Find entry by id;
+    |PHP API|
+    if (Entry exists and\nbelongs to the\nuser?) then (No)
+      |Android App|
+      #MistyRose:Show error (401, 403\nor 404);
+      stop
+    else (Yes)
+      |MySQL|
+      :DELETE the row;
+      |PHP API|
+      :Return 200 (deleted);
+      |Android App|
+      :Remove it from the\nlist; show message;
+      stop
+    endif
+  endif
+endif
+
+@enduml

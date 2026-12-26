@@ -1,0 +1,51 @@
+@startuml
+title Figure B-22. Activity Diagram for UC-02 Login (part 2 of 2): session restore and silent refresh
+
+|Student|
+start
+:Open the app;
+
+|Android App|
+:Read saved tokens from\nDataStore;
+if (Tokens saved?) then (No)
+  |Student|
+  :Login screen is shown;
+  stop
+else (Yes)
+  |Android App|
+  :Send GET /me with the\naccess token;
+  |PHP API|
+  if (Access token\nvalid?) then (Yes)
+    |Android App|
+    :Open home screen of\nthe saved role;
+    |Student|
+    stop
+  else (No)
+    |PHP API|
+    :Return 401\nUnauthorized;
+    |Android App|
+    :Send POST\n/auth/refresh with the\nrefresh token;
+    |PHP API|
+    :Receive refresh\nrequest;
+    |MySQL|
+    :Find token hash: not\nexpired, not revoked;
+    |PHP API|
+    if (Refresh token\nvalid?) then (No)
+      |Android App|
+      #MistyRose:Clear tokens; show\nLogin (session\nexpired);
+      |Student|
+      stop
+    else (Yes)
+      |MySQL|
+      :Revoke old token;\nstore new token hash;
+      |PHP API|
+      :Return 200 with new\ntokens;
+      |Android App|
+      :Save new tokens;\nrepeat the first\nrequest;
+      |Student|
+      stop
+    endif
+  endif
+endif
+
+@enduml

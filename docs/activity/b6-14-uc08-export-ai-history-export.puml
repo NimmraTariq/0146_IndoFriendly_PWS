@@ -1,0 +1,46 @@
+@startuml
+title Figure B-33. Activity Diagram for UC-08 Export AI History to Local File (part 1 of 2): export
+
+|Student|
+start
+:Tap Export history;
+
+|Android App|
+:Show loading; send\nGET /ai/history;
+
+|PHP API|
+if (JWT valid and\nrole Student?) then (No)
+  |Android App|
+  #MistyRose:Show error (401 or\n403);
+  |Student|
+  stop
+else (Yes)
+  |MySQL|
+  :SELECT all own\nentries;
+  |PHP API|
+  :Return 200 with the\nentries;
+  |Android App|
+  if (History empty?) then (Yes)
+    |Student|
+    :See 'Nothing to\nexport';
+    stop
+  else (No)
+    |Android App|
+    :Build UTF-8 text\ncontent;
+    |Local File Storage|
+    :Write IndoFriendly_\nAI_History_<time>.txt\n(private storage);
+    if (Write succeeded?) then (Yes)
+      |Android App|
+      :Show success with\nthe file name;
+      stop
+    else (No)
+      |Local File Storage|
+      :Delete the partial\nfile;
+      |Android App|
+      #MistyRose:Show export error;
+      stop
+    endif
+  endif
+endif
+
+@enduml

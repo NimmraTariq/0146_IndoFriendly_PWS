@@ -1,0 +1,33 @@
+@startuml
+title Figure B-7. Sequence Diagram for UC-02 Login (part 2 of 2): silent token refresh
+
+autonumber
+
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+== Triggered when the 15-minute access token has expired (OkHttp Authenticator) ==
+
+Repo -> API : Any protected request\n(expired Bearer token)
+API --> Repo : 401 Unauthorized
+Repo -> API : POST /api/v1/auth/refresh\n(refreshToken)
+API -> DB : Find token by hash, check\nnot revoked and not expired
+
+alt Refresh token valid
+  API -> DB : Revoke old token,\nINSERT new token
+  API --> Repo : 200 new accessToken and\nrefreshToken
+  Repo -> Repo : Save new tokens\nin DataStore
+  Repo -> API : Retry the original request\nonce
+  API --> Repo : 200 data
+  Repo --> VM : Success (user notices nothing)
+else Refresh token invalid, revoked or expired
+  API --> Repo : 401 Unauthorized
+  Repo -> Repo : Clear stored\ntokens
+  Repo --> VM : SessionExpired
+  VM --> UI : Navigate to Login and show\n"Please log in again"
+end
+
+@enduml

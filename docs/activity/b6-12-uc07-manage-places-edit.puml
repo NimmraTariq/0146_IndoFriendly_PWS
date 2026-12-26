@@ -1,0 +1,47 @@
+@startuml
+title Figure B-31. Activity Diagram for UC-07 Manage Places (part 2 of 3): edit place
+
+' Note: SRS Figure B-31 printed "Send PUT /places/{id}", whereas FR-029 (p. 16),
+' Section 6.4 (p. 23), and Sequence Diagram B-16 (p. 44) specify PATCH /api/v1/places/{id}.
+
+|Admin|
+start
+:Select a place; tap\nEdit; change the\nfields;
+
+|Android App|
+:Validate required\nfields;
+if (Input valid?) then (No)
+  |Admin|
+  :See field errors;
+  stop
+else (Yes)
+  |Android App|
+  :Send PATCH /places/{id};
+  |PHP API|
+  if (JWT valid and\nrole Admin?) then (No)
+    |Android App|
+    #MistyRose:Show error (401 or\n403);
+    |Admin|
+    stop
+  else (Yes)
+    |MySQL|
+    :Find place and\ncategory by id;
+    |PHP API|
+    if (Place and\ncategory exist\nand fields valid?) then (No)
+      |Android App|
+      #MistyRose:Show error (404 or\n422);
+      note left: Fix input and resubmit
+      stop
+    else (Yes)
+      |MySQL|
+      :UPDATE the place;
+      |PHP API|
+      :Return 200 with the\nupdated place;
+      |Android App|
+      :Show the updated place;
+      stop
+    endif
+  endif
+endif
+
+@enduml

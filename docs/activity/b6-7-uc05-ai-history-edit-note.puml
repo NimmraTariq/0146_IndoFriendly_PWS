@@ -1,0 +1,44 @@
+@startuml
+title Figure B-26. Activity Diagram for UC-05 Manage AI History (part 2 of 3): edit personal note
+
+|Student|
+start
+:Open an entry; tap\nEdit note; type the\nnote;
+
+|Android App|
+:Validate note length;
+if (Note valid?) then (No)
+  |Student|
+  :See validation message;
+  stop
+else (Yes)
+  |Android App|
+  :Send PATCH\n/ai/history/{id};
+  |PHP API|
+  if (JWT valid and\nrole Student?) then (No)
+    |Android App|
+    #MistyRose:Show error (401 or\n403);
+    |Student|
+    stop
+  else (Yes)
+    |MySQL|
+    :Find entry by id;
+    |PHP API|
+    if (Entry exists and\nbelongs to the\nuser?) then (No)
+      |Android App|
+      #MistyRose:Show error (404 not\nfound);
+      |Student|
+      stop
+    else (Yes)
+      |MySQL|
+      :UPDATE personal_note;
+      |PHP API|
+      :Return 200 with the\nupdated entry;
+      |Android App|
+      :Show the updated note;
+      stop
+    endif
+  endif
+endif
+
+@enduml

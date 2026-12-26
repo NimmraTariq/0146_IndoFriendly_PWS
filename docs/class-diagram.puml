@@ -1,0 +1,94 @@
+@startuml
+title Figure B-3. Class Diagram
+
+skinparam classAttributeIconSize 0
+
+class User {
+  +int id
+  +String name
+  +String email
+  +String passwordHash
+  +UserRole role
+  +String homeCountry
+  +DateTime createdAt
+  +DateTime updatedAt
+}
+
+class AuthToken {
+  +int id
+  +int userId
+  +String tokenHash
+  +DateTime expiresAt
+  +DateTime revokedAt
+  +DateTime createdAt
+}
+
+class AIExplanation {
+  +int id
+  +int userId
+  +AITopic topic
+  +String question
+  +String answer
+  +String personalNote
+  +DateTime createdAt
+  +DateTime updatedAt
+}
+
+class Place {
+  +int id
+  +int categoryId
+  +int createdBy
+  +String name
+  +String address
+  +String area
+  +String description
+  +PriceLevel priceLevel
+  +String countryOrCuisine
+  +String tasteTag
+  +String openingHours
+  +String contactInfo
+  +DateTime createdAt
+  +DateTime updatedAt
+}
+
+class Category {
+  +int id
+  +String name
+  +GroupType groupType
+  +String description
+  +DateTime createdAt
+}
+
+enum UserRole <<enumeration>> {
+  ADMIN
+  STUDENT
+}
+
+enum GroupType <<enumeration>> {
+  GROCERY
+  CLOTHING
+  RESTAURANT
+}
+
+enum PriceLevel <<enumeration>> {
+  BUDGET
+  MODERATE
+  PREMIUM
+}
+
+enum AITopic <<enumeration>> {
+  TRANSLATION
+  CULTURE
+}
+
+User "1" --> "0..*" AuthToken : sessions
+User "1" --> "0..*" AIExplanation : asks (STUDENT)
+User "1" --> "0..*" Place : createdBy (ADMIN)
+Category "1" --> "0..*" Place : classifies
+
+User ..> UserRole
+AIExplanation ..> AITopic
+Place ..> PriceLevel
+Category ..> GroupType
+
+@enduml

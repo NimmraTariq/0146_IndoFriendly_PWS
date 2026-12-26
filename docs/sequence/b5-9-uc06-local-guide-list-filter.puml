@@ -1,0 +1,38 @@
+@startuml
+title Figure B-13. Sequence Diagram for UC-06 Browse and Search Local Guide (part 1 of 2): list and filter
+
+autonumber
+
+actor User
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+User -> UI : Open Guide screen (Admin:\nPlaces screen)
+UI -> VM : loadGuide()
+VM -> Repo : getCategories() and\ngetPlaces(filters)
+Repo -> API : GET /api/v1/categories\n(Bearer JWT)
+API -> DB : SELECT categories
+DB --> API : Category rows
+API --> Repo : 200 categories
+Repo -> API : GET\n/api/v1/places?q=&category_id=&price_level=
+API -> API : Verify JWT (any\nvalid role)
+API -> DB : SELECT places JOIN\ncategories WHERE filters\n(AND)
+DB --> API : Place rows
+API --> Repo : 200 places
+Repo --> VM : Success(categories, places)
+
+alt No places match
+  VM --> UI : Show empty state
+else Places found
+  VM --> UI : Show category chips and\nplace list
+end
+
+User -> UI : Type keyword, choose\ncategory or price level
+UI -> VM : onFilterChanged(filters)
+note over Repo, DB : Same GET /places request with the new parameters
+VM --> UI : Show matching places
+
+@enduml

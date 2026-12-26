@@ -1,0 +1,33 @@
+@startuml
+title Figure B-11. Sequence Diagram for UC-05 Manage AI History (part 2 of 3): edit personal note
+
+autonumber
+
+actor Student
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+Student -> UI : Open an entry, edit personal\nnote, tap Save
+UI -> VM : saveNote(id, note)
+VM -> VM : Validate note (0 to 500\ncharacters)
+VM -> Repo : updateNote(id, note)
+Repo -> API : PATCH /api/v1/ai/history/{id}\n(Bearer JWT)
+API -> API : Verify JWT,\nrequire role STUDENT
+API -> DB : UPDATE note WHERE id = ?\nAND user_id = me
+
+alt Entry not found or owned by another user
+  DB --> API : 0 rows affected
+  API --> Repo : 404 Not Found
+  Repo --> VM : Error
+  VM --> UI : Show error message
+else Updated
+  DB --> API : OK
+  API --> Repo : 200 updated entry
+  Repo --> VM : Success(entry)
+  VM --> UI : Show saved note
+end
+
+@enduml

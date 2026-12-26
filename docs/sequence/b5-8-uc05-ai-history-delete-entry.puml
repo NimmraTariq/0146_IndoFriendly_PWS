@@ -1,0 +1,34 @@
+@startuml
+title Figure B-12. Sequence Diagram for UC-05 Manage AI History (part 3 of 3): delete entry
+
+autonumber
+
+actor Student
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+Student -> UI : Tap Delete on an entry
+UI --> Student : Ask for confirmation
+Student -> UI : Confirm
+UI -> VM : deleteEntry(id)
+VM -> Repo : delete(id)
+Repo -> API : DELETE /api/v1/ai/history/{id}\n(Bearer JWT)
+API -> API : Verify JWT,\nrequire role STUDENT
+API -> DB : DELETE WHERE id = ?\nAND user_id = me
+
+alt Entry not found or owned by another user
+  DB --> API : 0 rows affected
+  API --> Repo : 404 Not Found
+  Repo --> VM : Error
+  VM --> UI : Show error message
+else Deleted
+  DB --> API : OK
+  API --> Repo : 200 Deleted
+  Repo --> VM : Success
+  VM --> UI : Remove entry from list
+end
+
+@enduml

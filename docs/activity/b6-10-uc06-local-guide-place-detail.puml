@@ -1,0 +1,35 @@
+@startuml
+title Figure B-29. Activity Diagram for UC-06 Browse and Search Local Guide (part 2 of 2): place detail
+
+|Student or Admin|
+start
+:Tap a place in the\nlist;
+
+|Android App|
+:Show loading; GET\n/places/{id};
+
+|PHP API|
+if (JWT valid (any\nrole)?) then (No)
+  |Android App|
+  #MistyRose:Show error (401);
+  |Student or Admin|
+  stop
+else (Yes)
+  |MySQL|
+  :SELECT place JOIN\ncategory;
+  |PHP API|
+  if (Place found?) then (No)
+    |Android App|
+    #MistyRose:Show 'Place not found'\n(404);
+    |Student or Admin|
+    stop
+  else (Yes)
+    |PHP API|
+    :Return 200 with the\nfull place;
+    |Android App|
+    :Show name, category,\naddress, area,\ndescription, price\nlevel, country or\ntaste, hours, contact;
+    stop
+  endif
+endif
+
+@enduml

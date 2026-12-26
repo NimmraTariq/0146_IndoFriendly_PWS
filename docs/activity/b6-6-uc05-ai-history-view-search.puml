@@ -1,0 +1,35 @@
+@startuml
+title Figure B-25. Activity Diagram for UC-05 Manage AI History (part 1 of 3): view and search
+
+|Student|
+start
+:Open History;\noptionally type a\nsearch keyword;
+
+|Android App|
+:Show loading; send GET\n/ai/history?q=;
+
+|PHP API|
+if (JWT valid and\nrole Student?) then (No)
+  |Android App|
+  #MistyRose:Show error (401 or\n403);
+  |Student|
+  stop
+else (Yes)
+  |MySQL|
+  :SELECT own entries\nmatching keyword,\nnewest first;
+  |PHP API|
+  :Return 200 with the\nlist;
+  |Android App|
+  if (List empty?) then (Yes)
+    |Student|
+    :See empty state;
+    note right: Student may search again
+    stop
+  else (No)
+    |Android App|
+    :Show list of entries;
+    stop
+  endif
+endif
+
+@enduml

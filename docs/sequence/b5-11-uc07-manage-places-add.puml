@@ -1,0 +1,39 @@
+@startuml
+title Figure B-15. Sequence Diagram for UC-07 Manage Places (part 1 of 3): add place
+
+autonumber
+
+actor Admin
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+Admin -> UI : In Manage Places tap Add,\nfill form, tap Save
+UI -> VM : onSavePlace(form)
+VM -> VM : Validate form (on\nerror show\nmessages and stop)
+VM -> Repo : createPlace(form)
+Repo -> API : POST /api/v1/places (Bearer\nJWT)
+API -> API : Verify JWT,\nrequire role ADMIN
+
+alt Not an Admin
+  API --> Repo : 403 Forbidden
+  Repo --> VM : Error
+  VM --> UI : Show access denied
+else Admin
+  API -> API : Validate fields, SELECT\ncategory WHERE id = ?
+  alt Invalid fields or unknown category
+    API --> Repo : 422 Unprocessable (errors)
+    Repo --> VM : Error(fields)
+    VM --> UI : Show field errors
+  else Valid
+    API -> DB : INSERT places (created_by\n= admin id)
+    DB --> API : New place id
+    API --> Repo : 201 Created
+    Repo --> VM : Success
+    VM --> UI : Refresh list and show new\nplace
+  end
+end
+
+@enduml

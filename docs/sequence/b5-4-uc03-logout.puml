@@ -1,0 +1,36 @@
+@startuml
+title Figure B-8. Sequence Diagram for UC-03 Logout
+
+autonumber
+
+actor User
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+
+User -> UI : Tap Logout on Profile\nscreen
+UI -> VM : onLogoutClicked()
+VM -> Repo : logout()
+Repo -> API : POST /api/v1/auth/logout\n(refreshToken)
+
+alt Server reachable
+  API -> DB : UPDATE auth_tokens SET\nrevoked_at = NOW()
+  DB --> API : OK
+  API --> Repo : 200 Logged out
+else Network or server error
+  API --x Repo : Request failed
+  note over Repo
+    Token is not revoked on
+    the server and expires after
+    7 days
+  end note
+end
+
+Repo -> Repo : Clear tokens\nfrom DataStore
+Repo --> VM : LoggedOut
+VM --> UI : Navigate to Login and clear\nback stack
+UI --> User : Show Login screen
+
+@enduml

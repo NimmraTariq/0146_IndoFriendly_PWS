@@ -1,0 +1,38 @@
+@startuml
+title Figure B-18. Sequence Diagram for UC-08 Export AI History to Local File (part 1 of 2): export
+
+autonumber
+
+actor Student
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "PHP API" as API
+participant MySQL as DB
+participant "Local File\nStorage" as LocalFile
+
+Student -> UI : Tap Export on History\nscreen
+UI -> VM : onExport(keyword, topic)
+VM -> Repo : exportHistory(keyword,\ntopic)
+Repo -> API : GET\n/api/v1/ai/history?q=&topic=\n(Bearer JWT)
+API -> DB : SELECT entries WHERE\nuser_id = me AND filters
+DB --> API : Rows
+API --> Repo : 200 list
+
+alt List is empty
+  Repo --> VM : Empty
+  VM --> UI : Show "No entries to export"
+else Entries available
+  Repo -> LocalFile : Write IndoFriendly_AI_History_timestamp.txt (UTF-8)
+  alt Write fails (storage error)
+    LocalFile --x Repo : IOException
+    Repo --> VM : Error
+    VM --> UI : Show "Export failed"
+  else Saved
+    LocalFile --> Repo : File saved
+    Repo --> VM : Success(file name)
+    VM --> UI : Show "Saved as file name"
+  end
+end
+
+@enduml

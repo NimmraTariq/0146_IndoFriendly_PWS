@@ -1,0 +1,43 @@
+@startuml
+title Figure B-32. Activity Diagram for UC-07 Manage Places (part 3 of 3): delete place
+
+|Admin|
+start
+:Tap Delete on a place;
+
+|Android App|
+:Show confirmation\ndialog;
+
+|Admin|
+if (Confirm deletion?) then (No (Cancel))
+  :Dialog closes; nothing\nis changed;
+  stop
+else (Yes)
+  |Android App|
+  :Send DELETE\n/places/{id};
+  |PHP API|
+  if (JWT valid and\nrole Admin?) then (No)
+    |Android App|
+    #MistyRose:Show error (401, 403\nor 404);
+    stop
+  else (Yes)
+    |MySQL|
+    :Find place by id;
+    |PHP API|
+    if (Place exists?) then (No)
+      |Android App|
+      #MistyRose:Show error (401, 403\nor 404);
+      stop
+    else (Yes)
+      |MySQL|
+      :DELETE the row;
+      |PHP API|
+      :Return 200 (deleted);
+      |Android App|
+      :Remove it from the\nlist; show message;
+      stop
+    endif
+  endif
+endif
+
+@enduml

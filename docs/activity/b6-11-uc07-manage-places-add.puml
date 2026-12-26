@@ -1,0 +1,44 @@
+@startuml
+title Figure B-30. Activity Diagram for UC-07 Manage Places (part 1 of 3): add place
+
+|Admin|
+start
+:Tap Add Place; fill in\nthe place form;
+
+|Android App|
+:Validate required\nfields;
+if (Input valid?) then (No)
+  |Admin|
+  :See field errors;
+  stop
+else (Yes)
+  |Android App|
+  :Send POST /places;
+  |PHP API|
+  if (JWT valid and\nrole Admin?) then (No)
+    |Android App|
+    #MistyRose:Show error (401 or\n403);
+    |Admin|
+    stop
+  else (Yes)
+    |MySQL|
+    :Check that the\ncategory exists;
+    |PHP API|
+    if (Fields valid and\ncategory exists?) then (No)
+      |Android App|
+      #MistyRose:Show error (404 or\n422);
+      note left: Fix input and resubmit
+      stop
+    else (Yes)
+      |MySQL|
+      :INSERT the place;
+      |PHP API|
+      :Return 201 with the\nnew place;
+      |Android App|
+      :Show success; refresh\nthe list;
+      stop
+    endif
+  endif
+endif
+
+@enduml

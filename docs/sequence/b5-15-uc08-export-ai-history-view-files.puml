@@ -1,0 +1,40 @@
+@startuml
+title Figure B-19. Sequence Diagram for UC-08 Export AI History to Local File (part 2 of 2): view exported files
+
+autonumber
+
+actor Student
+participant "Compose UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "Local File\nStorage" as LocalFile
+
+Student -> UI : Open Exported Files
+UI -> VM : loadExportedFiles()
+VM -> Repo : listExportedFiles()
+Repo -> LocalFile : List files in export folder
+LocalFile --> Repo : File names and dates
+Repo --> VM : Success(list)
+
+alt No exported files
+  VM --> UI : Show empty state
+else Files found
+  VM --> UI : Show list of exported files
+end
+
+Student -> UI : Select a file
+UI -> VM : openFile(name)
+VM -> Repo : readExportedFile(name)
+Repo -> LocalFile : Read file text (UTF-8)
+
+alt File missing or unreadable
+  LocalFile --x Repo : IOException
+  Repo --> VM : Error
+  VM --> UI : Show "Cannot open file"
+else Read OK
+  LocalFile --> Repo : Text content
+  Repo --> VM : Success(text)
+  VM --> UI : Show file content in app
+end
+
+@enduml
