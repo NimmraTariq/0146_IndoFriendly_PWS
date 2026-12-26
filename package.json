@@ -17,7 +17,7 @@
     "db:migrate:undo:all": "sequelize-cli db:migrate:undo:all",
     "db:seed": "sequelize-cli db:seed:all",
     "db:seed:undo": "sequelize-cli db:seed:undo:all",
-    "lint:syntax": "node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(p.join(d,e.name)):e.name.endsWith('.js')?[p.join(d,e.name)]:[]);const files=[...walk('src'),...walk('api'),...walk('tests'),'middleware.js'].filter(f=>fs.existsSync(f));for(const f of files){cp.execFileSync(process.execPath,['--check',f]);}console.log('Syntax OK:',files.length,'files');\""
+    "lint:syntax": "node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(p.join(d,e.name)):e.name.endsWith('.js')?[p.join(d,e.name)]:[]);const files=[...walk('src'),...walk('api'),...walk('tests')].filter(f=>fs.existsSync(f));for(const f of files){cp.execFileSync(process.execPath,['--check',f]);}console.log('Syntax OK:',files.length,'files');\""
   },
   "keywords": [
     "indofriendly",
