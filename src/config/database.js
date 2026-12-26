@@ -2,6 +2,8 @@
 
 require('dotenv').config();
 
+const pg = require('pg');
+
 const toBool = (value, fallback = false) => {
   if (value === undefined || value === null || value === '') return fallback;
   return String(value).toLowerCase() === 'true' || String(value) === '1';
@@ -21,6 +23,7 @@ const sslOptions = useSsl
 
 const baseConfig = {
   dialect: 'postgres',
+  dialectModule: pg,
   logging: false,
   dialectOptions: sslOptions,
   define: {
@@ -55,10 +58,10 @@ module.exports = {
   }),
   production: buildConfig({
     pool: {
-      max: 5,
+      max: 3,
       min: 0,
       acquire: 30000,
-      idle: 10000,
+      idle: 5000,
     },
   }),
 };
