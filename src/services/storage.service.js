@@ -46,6 +46,7 @@ class StorageService {
       const res = await fetch(uploadUrl, {
         method: 'POST',
         headers: {
+          apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
           Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
           'Content-Type': mimeType,
           'x-upsert': 'true',
@@ -84,6 +85,7 @@ class StorageService {
       await fetch(deleteUrl, {
         method: 'DELETE',
         headers: {
+          apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
           Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
         },
       }).catch(() => {});
