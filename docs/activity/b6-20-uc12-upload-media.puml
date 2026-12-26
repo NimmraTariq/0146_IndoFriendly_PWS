@@ -1,0 +1,35 @@
+@startuml
+title Figure B-39. Activity Diagram for UC-12 Upload & Manage Place Media (Multer, CRUDS)
+
+|Admin|
+start
+:Select image file &\noptional place_id / caption;
+
+|Client UI|
+:Submit multipart/form-data\nto POST /api/v1/media;
+
+|Express API|
+if (JWT valid and\nrole Admin?) then (No)
+  |Client UI|
+  #MistyRose:Show error (401 or 403);
+  stop
+else (Yes)
+  :Multer validates MIME type\n(jpeg/png/webp) & size <= 5 MB;
+  if (File valid?) then (No)
+    |Client UI|
+    #MistyRose:Show error (413 or 422);
+    stop
+  else (Yes)
+    |File Storage|
+    :Save file with safe\ngenerated stored_name;
+    |PostgreSQL|
+    :INSERT media_files\nmetadata row;
+    |Express API|
+    :Return 201 Created\nwith public_url;
+    |Client UI|
+    :Display uploaded image\nin place gallery;
+    stop
+  endif
+endif
+
+@enduml

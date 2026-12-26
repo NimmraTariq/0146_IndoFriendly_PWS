@@ -17,25 +17,25 @@ if (Input valid?) then (No)
 else (Yes)
   |Android App|
   :Send PATCH /places/{id};
-  |PHP API|
+  |Express API|
   if (JWT valid and\nrole Admin?) then (No)
     |Android App|
     #MistyRose:Show error (401 or\n403);
     |Admin|
     stop
   else (Yes)
-    |MySQL|
+    |PostgreSQL|
     :Find place and\ncategory by id;
-    |PHP API|
+    |Express API|
     if (Place and\ncategory exist\nand fields valid?) then (No)
       |Android App|
       #MistyRose:Show error (404 or\n422);
       note left: Fix input and resubmit
       stop
     else (Yes)
-      |MySQL|
+      |PostgreSQL|
       :UPDATE the place;
-      |PHP API|
+      |Express API|
       :Return 200 with the\nupdated place;
       |Android App|
       :Show the updated place;

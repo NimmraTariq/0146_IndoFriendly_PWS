@@ -1,0 +1,51 @@
+@startuml
+title Figure B-18. Sequence Diagram for UC-10 Manage Categories & Tags (CRUDS + M:N)
+
+autonumber
+
+actor Admin
+participant "Client UI" as UI
+participant "Express API\n(Routes → Service → Repo)" as API
+participant PostgreSQL as DB
+
+Admin -> UI : Open Categories / Tags management
+UI -> API : GET /api/v1/categories?q= & GET /api/v1/tags?q=\n(Bearer JWT)
+API -> DB : SELECT categories (with calculated place_count)\nand SELECT tags
+DB --> API : Rows
+API --> UI : 200 list
+
+alt Create category or tag
+  Admin -> UI : Submit Add form
+  UI -> API : POST /api/v1/categories or /api/v1/tags\n(Bearer JWT)
+  API -> API : Verify JWT, require role ADMIN, validate fields
+  alt Not ADMIN
+    API --> UI : 403 Forbidden
+  else Duplicate name/slug
+    API --> UI : 409 Conflict
+  else Valid
+    API -> DB : INSERT categories / tags
+    DB --> API : Created row
+    API --> UI : 201 Created
+  end
+else Update category or tag
+  Admin -> UI : Edit and save
+  UI -> API : PATCH /api/v1/categories/{id} or /api/v1/tags/{id}
+  API -> API : Verify JWT, require role ADMIN
+  API -> DB : UPDATE row WHERE id = ?
+  DB --> API : Updated row (or 404)
+  API --> UI : 200 Updated
+else Delete category or tag
+  Admin -> UI : Confirm delete
+  UI -> API : DELETE /api/v1/categories/{id} or /api/v1/tags/{id}
+  API -> API : Verify JWT, require role ADMIN
+  API -> DB : DELETE WHERE id = ?\n(categories RESTRICT if places exist;\ntags CASCADE place_tags)
+  alt Category still referenced by places
+    DB --> API : FK constraint error
+    API --> UI : 409 Conflict
+  else Deleted
+    DB --> API : OK
+    API --> UI : 200 Deleted
+  end
+end
+
+@enduml

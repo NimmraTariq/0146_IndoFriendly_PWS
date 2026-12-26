@@ -8,15 +8,15 @@ start
 |Android App|
 :Validate input on the\ndevice;
 if (Input valid?) then (Yes)
-  |PHP API|
+  |Express API|
   :Receive POST\n/auth/login;
-  |MySQL|
+  |PostgreSQL|
   :Find the user by email;
-  |PHP API|
+  |Express API|
   if (User found and\npassword correct?) then (Yes)
-    |MySQL|
+    |PostgreSQL|
     :Store hash of the new\nrefresh token;
-    |PHP API|
+    |Express API|
     :Return 200 with access\nand refresh token;
     |Android App|
     :Save both tokens in\nDataStore;

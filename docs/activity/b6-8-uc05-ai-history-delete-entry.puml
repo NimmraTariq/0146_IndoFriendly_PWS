@@ -15,23 +15,23 @@ if (Confirm deletion?) then (No (Cancel))
 else (Yes)
   |Android App|
   :Send DELETE\n/ai/history/{id};
-  |PHP API|
+  |Express API|
   if (JWT valid and\nrole Student?) then (No)
     |Android App|
     #MistyRose:Show error (401, 403\nor 404);
     stop
   else (Yes)
-    |MySQL|
+    |PostgreSQL|
     :Find entry by id;
-    |PHP API|
+    |Express API|
     if (Entry exists and\nbelongs to the\nuser?) then (No)
       |Android App|
       #MistyRose:Show error (401, 403\nor 404);
       stop
     else (Yes)
-      |MySQL|
+      |PostgreSQL|
       :DELETE the row;
-      |PHP API|
+      |Express API|
       :Return 200 (deleted);
       |Android App|
       :Remove it from the\nlist; show message;

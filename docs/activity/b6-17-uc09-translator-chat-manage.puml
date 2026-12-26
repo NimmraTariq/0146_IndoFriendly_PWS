@@ -1,0 +1,51 @@
+@startuml
+title Figure B-36. Activity Diagram for UC-09 AI Translator Chat (part 2 of 2): manage sessions (CRUDS)
+
+|Student|
+start
+:Open Translator Chats;\nchoose action (list/search,\ncreate, rename/update, delete);
+
+|Client UI|
+:Send request to\n/api/v1/chat/sessions;
+
+|Express API|
+if (JWT valid and\nrole Student?) then (No)
+  |Client UI|
+  #MistyRose:Show error (401 or 403);
+  stop
+else (Yes)
+  if (Action type?) then (List / Search)
+    |PostgreSQL|
+    :SELECT own sessions\nmatching q & mode;
+    |Client UI|
+    :Show session list or\nempty state;
+    stop
+  elseif (Create / Update) then (Create / Update)
+    |Express API|
+    if (Payload valid?) then (No)
+      |Client UI|
+      #MistyRose:Show field errors (422);
+      stop
+    else (Yes)
+      |PostgreSQL|
+      :INSERT or UPDATE own\nchat_session row;
+      |Client UI|
+      :Refresh sessions list;
+      stop
+    endif
+  else (Delete)
+    |Student|
+    if (Confirm delete?) then (No)
+      :Cancel; nothing changed;
+      stop
+    else (Yes)
+      |PostgreSQL|
+      :DELETE own session\n(cascades chat_messages);
+      |Client UI|
+      :Remove session from list;
+      stop
+    endif
+  endif
+endif
+
+@enduml

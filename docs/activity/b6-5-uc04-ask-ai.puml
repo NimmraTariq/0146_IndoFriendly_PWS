@@ -14,27 +14,27 @@ if (Question valid?) then (No)
 else (Yes)
   |Android App|
   :Show loading; send\nPOST /ai/ask;
-  |PHP API|
+  |Express API|
   if (JWT valid and\nrole Student?) then (No)
     |Android App|
     #MistyRose:Show error (401 or\n403);
     |Student|
     stop
   else (Yes)
-    |PHP API|
-    :Build prompt; call\nGemini (30 s limit);
-    |Gemini API|
+    |Express API|
+    :Build prompt; call\\nAI Provider (30 s limit);
+    |OpenRouter / Gemini API|
     :Generate the answer;
-    |PHP API|
+    |Express API|
     if (Answer received\nin time?) then (No)
       |Android App|
       #MistyRose:Show error (502 or\n504) with Retry;\nnothing saved;
       |Student|
       stop
     else (Yes)
-      |MySQL|
+      |PostgreSQL|
       :Save question and\nanswer\n(ai_explanations);
-      |PHP API|
+      |Express API|
       :Return 201 with the\nanswer;
       |Android App|
       :Hide loading; show\nanswer and notice;

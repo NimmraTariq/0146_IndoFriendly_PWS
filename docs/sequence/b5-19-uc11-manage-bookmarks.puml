@@ -1,0 +1,44 @@
+@startuml
+title Figure B-19. Sequence Diagram for UC-11 Manage Place Bookmarks (CRUDS)
+
+autonumber
+
+actor Student
+participant "Client UI" as UI
+participant "Express API\n(Routes → Service → Repo)" as API
+participant PostgreSQL as DB
+
+Student -> UI : Open Saved Bookmarks (optional q / category_id filter)
+UI -> API : GET /api/v1/bookmarks?q=&category_id= (Bearer JWT)
+API -> API : Verify JWT, require role STUDENT
+API -> DB : SELECT bookmarks JOIN places WHERE user_id = me AND filters
+DB --> API : Rows
+API --> UI : 200 bookmarks
+
+alt Add bookmark on a place
+  Student -> UI : Tap Bookmark + optional note
+  UI -> API : POST /api/v1/bookmarks { place_id, note }
+  API -> API : Verify JWT, require role STUDENT
+  API -> DB : Verify place exists, INSERT bookmarks
+  alt Place missing
+    API --> UI : 404 Place not found
+  else Already bookmarked (UNIQUE user_id, place_id)
+    API --> UI : 409 Already bookmarked
+  else Created
+    API --> UI : 201 Created (bookmark)
+  end
+else Update bookmark note
+  Student -> UI : Edit note & Save
+  UI -> API : PATCH /api/v1/bookmarks/{id} { note }
+  API -> DB : UPDATE bookmarks SET note = ? WHERE id = ? AND user_id = me
+  DB --> API : Updated row (or 404)
+  API --> UI : 200 Updated bookmark
+else Remove bookmark
+  Student -> UI : Confirm remove
+  UI -> API : DELETE /api/v1/bookmarks/{id}
+  API -> DB : DELETE FROM bookmarks WHERE id = ? AND user_id = me
+  DB --> API : OK (or 404)
+  API --> UI : 200 Deleted
+end
+
+@enduml

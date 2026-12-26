@@ -1,5 +1,5 @@
 @startuml
-title Figure B-3. Class Diagram
+title Figure B-3. Class Diagram (11 Domain Models + 7 Enumerations)
 
 skinparam classAttributeIconSize 0
 
@@ -10,6 +10,7 @@ class User {
   +String passwordHash
   +UserRole role
   +String homeCountry
+  +String avatarUrl
   +DateTime createdAt
   +DateTime updatedAt
 }
@@ -23,13 +24,11 @@ class AuthToken {
   +DateTime createdAt
 }
 
-class AIExplanation {
+class Category {
   +int id
-  +int userId
-  +AITopic topic
-  +String question
-  +String answer
-  +String personalNote
+  +String name
+  +GroupType groupType
+  +String description
   +DateTime createdAt
   +DateTime updatedAt
 }
@@ -51,12 +50,75 @@ class Place {
   +DateTime updatedAt
 }
 
-class Category {
+class Tag {
   +int id
   +String name
-  +GroupType groupType
-  +String description
+  +String slug
   +DateTime createdAt
+  +DateTime updatedAt
+}
+
+class PlaceTag {
+  +int placeId
+  +int tagId
+  +DateTime createdAt
+}
+
+class AIExplanation {
+  +int id
+  +int userId
+  +AITopic topic
+  +String question
+  +String answer
+  +String personalNote
+  +DateTime createdAt
+  +DateTime updatedAt
+}
+
+class ChatSession {
+  +int id
+  +int userId
+  +String title
+  +String sourceLang
+  +String targetLang
+  +ChatMode mode
+  +DateTime createdAt
+  +DateTime updatedAt
+}
+
+class ChatMessage {
+  +int id
+  +int sessionId
+  +MessageSender sender
+  +String originalText
+  +String translatedText
+  +String culturalNote
+  +AIProvider provider
+  +DateTime createdAt
+}
+
+class Bookmark {
+  +int id
+  +int userId
+  +int placeId
+  +String note
+  +DateTime createdAt
+  +DateTime updatedAt
+}
+
+class MediaFile {
+  +int id
+  +int uploadedBy
+  +int placeId
+  +String originalName
+  +String storedName
+  +String mimeType
+  +int sizeBytes
+  +String storagePath
+  +String publicUrl
+  +String caption
+  +DateTime createdAt
+  +DateTime updatedAt
 }
 
 enum UserRole <<enumeration>> {
@@ -81,14 +143,42 @@ enum AITopic <<enumeration>> {
   CULTURE
 }
 
+enum ChatMode <<enumeration>> {
+  CASUAL_TRANSLATE
+  FORMAL_TRANSLATE
+  CULTURE_BUDDY
+}
+
+enum MessageSender <<enumeration>> {
+  USER
+  ASSISTANT
+}
+
+enum AIProvider <<enumeration>> {
+  OPENROUTER
+  GEMINI
+}
+
 User "1" --> "0..*" AuthToken : sessions
-User "1" --> "0..*" AIExplanation : asks (STUDENT)
 User "1" --> "0..*" Place : createdBy (ADMIN)
+User "1" --> "0..*" AIExplanation : asks (STUDENT)
+User "1" --> "0..*" ChatSession : owns (STUDENT)
+User "1" --> "0..*" Bookmark : saves (STUDENT)
+User "1" --> "0..*" MediaFile : uploads (ADMIN)
+
 Category "1" --> "0..*" Place : classifies
+Place "1" --> "0..*" PlaceTag : has
+Tag "1" --> "0..*" PlaceTag : labels
+Place "1" --> "0..*" Bookmark : bookmarked in
+Place "0..1" --> "0..*" MediaFile : has media
+ChatSession "1" --> "0..*" ChatMessage : contains
 
 User ..> UserRole
-AIExplanation ..> AITopic
-Place ..> PriceLevel
 Category ..> GroupType
+Place ..> PriceLevel
+AIExplanation ..> AITopic
+ChatSession ..> ChatMode
+ChatMessage ..> MessageSender
+ChatMessage ..> AIProvider
 
 @enduml

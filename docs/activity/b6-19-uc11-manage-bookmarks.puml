@@ -1,0 +1,45 @@
+@startuml
+title Figure B-38. Activity Diagram for UC-11 Manage Place Bookmarks (CRUDS)
+
+|Student|
+start
+:Open Guide Place or\nSaved Bookmarks screen;
+
+|Client UI|
+:Send request to\n/api/v1/bookmarks;
+
+|Express API|
+if (JWT valid and\nrole Student?) then (No)
+  |Client UI|
+  #MistyRose:Show error (401 or 403);
+  stop
+else (Yes)
+  if (Action?) then (List / Search)
+    |PostgreSQL|
+    :SELECT own bookmarks\nJOIN places & filters;
+    |Client UI|
+    :Display bookmarks or\nempty state;
+    stop
+  elseif (Add / Update Note) then (Add / Update)
+    |PostgreSQL|
+    if (Place exists &\nnot duplicate?) then (No)
+      |Client UI|
+      #MistyRose:Show error (404 or 409);
+      stop
+    else (Yes)
+      |PostgreSQL|
+      :INSERT or UPDATE\nbookmarks row;
+      |Client UI|
+      :Show saved confirmation;
+      stop
+    endif
+  else (Delete)
+    |PostgreSQL|
+    :DELETE own bookmark\nWHERE id = ? AND user_id = me;
+    |Client UI|
+    :Remove from saved list;
+    stop
+  endif
+endif
+
+@enduml

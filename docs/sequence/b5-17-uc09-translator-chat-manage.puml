@@ -1,0 +1,50 @@
+@startuml
+title Figure B-17. Sequence Diagram for UC-09 AI Translator Chat (part 2 of 2): manage sessions (CRUDS)
+
+autonumber
+
+actor Student
+participant "Client UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "Express API\n(Routes → Service → Repo)" as API
+participant PostgreSQL as DB
+
+Student -> UI : Open Translator Chat list\n(optional search q / mode filter)
+UI -> VM : loadSessions(q, mode)
+VM -> Repo : getSessions(q, mode)
+Repo -> API : GET /api/v1/chat/sessions?q=&mode=\n(Bearer JWT)
+API -> API : Verify JWT, require role STUDENT
+API -> DB : SELECT chat_sessions WHERE user_id = me\nAND filters ORDER BY updated_at DESC
+DB --> API : Session rows
+API --> Repo : 200 sessions
+Repo --> VM : Success(sessions)
+VM --> UI : Show session list (or empty state)
+
+Student -> UI : Create new session (title, source_lang, target_lang, mode)
+UI -> VM : createSession(payload)
+VM -> Repo : createSession(payload)
+Repo -> API : POST /api/v1/chat/sessions (Bearer JWT)
+API -> DB : INSERT chat_sessions (user_id = me)
+DB --> API : Created session
+API --> Repo : 201 Created (session)
+Repo --> VM : Success(session)
+
+Student -> UI : Rename session or switch mode/languages
+UI -> VM : updateSession(id, payload)
+VM -> Repo : updateSession(id, payload)
+Repo -> API : PATCH /api/v1/chat/sessions/{id} (Bearer JWT)
+API -> DB : UPDATE chat_sessions WHERE id = ? AND user_id = me
+DB --> API : Updated row (or 404)
+API --> Repo : 200 Updated session
+
+Student -> UI : Delete session (after confirmation)
+UI -> VM : deleteSession(id)
+VM -> Repo : deleteSession(id)
+Repo -> API : DELETE /api/v1/chat/sessions/{id} (Bearer JWT)
+API -> DB : DELETE FROM chat_sessions WHERE id = ? AND user_id = me\n(cascades chat_messages)
+DB --> API : Deleted (or 404)
+API --> Repo : 200 Deleted
+VM --> UI : Remove session from list
+
+@enduml

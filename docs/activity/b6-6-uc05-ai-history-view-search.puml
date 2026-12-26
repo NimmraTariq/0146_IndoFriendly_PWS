@@ -8,16 +8,16 @@ start
 |Android App|
 :Show loading; send GET\n/ai/history?q=;
 
-|PHP API|
+|Express API|
 if (JWT valid and\nrole Student?) then (No)
   |Android App|
   #MistyRose:Show error (401 or\n403);
   |Student|
   stop
 else (Yes)
-  |MySQL|
+  |PostgreSQL|
   :SELECT own entries\nmatching keyword,\nnewest first;
-  |PHP API|
+  |Express API|
   :Return 200 with the\nlist;
   |Android App|
   if (List empty?) then (Yes)

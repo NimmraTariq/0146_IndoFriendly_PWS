@@ -9,11 +9,11 @@ start
 :Send POST /auth/logout\nwith the refresh token;
 
 if (Server responds?) then (200)
-  |PHP API|
+  |Express API|
   :Receive request;
-  |MySQL|
+  |PostgreSQL|
   :Revoke the refresh\ntoken if it exists;
-  |PHP API|
+  |Express API|
   :Return 200 (also if\nalready revoked);
 else (No response)
   |Android App|

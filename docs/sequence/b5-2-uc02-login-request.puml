@@ -7,8 +7,8 @@ actor User
 participant "Compose UI" as UI
 participant ViewModel as VM
 participant Repository as Repo
-participant "PHP API" as API
-participant MySQL as DB
+participant "Express API" as API
+participant PostgreSQL as DB
 
 User -> UI : Enter email and password,\ntap Login
 UI -> VM : onLoginClicked(email, password)

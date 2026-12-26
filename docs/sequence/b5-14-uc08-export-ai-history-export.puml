@@ -7,8 +7,8 @@ actor Student
 participant "Compose UI" as UI
 participant ViewModel as VM
 participant Repository as Repo
-participant "PHP API" as API
-participant MySQL as DB
+participant "Express API" as API
+participant PostgreSQL as DB
 participant "Local File\nStorage" as LocalFile
 
 Student -> UI : Tap Export on History\nscreen

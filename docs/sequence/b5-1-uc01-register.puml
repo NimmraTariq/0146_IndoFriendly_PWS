@@ -7,8 +7,8 @@ actor Student
 participant "Compose UI" as UI
 participant ViewModel as VM
 participant Repository as Repo
-participant "PHP API" as API
-participant MySQL as DB
+participant "Express API" as API
+participant PostgreSQL as DB
 
 Student -> UI : Enter name, email, home country,\npassword, confirm password
 UI -> VM : onRegisterClicked(form)
@@ -24,7 +24,7 @@ alt Invalid fields or email already registered
   Repo --> VM : Error
   VM --> UI : Show error messages
 else Valid and email available
-  API -> API : password_hash()\n(bcrypt)
+  API -> API : bcrypt.hash()\n(bcrypt)
   API -> DB : INSERT users (role = STUDENT)
   DB --> API : New user id
   API --> Repo : 201 Created (profile)

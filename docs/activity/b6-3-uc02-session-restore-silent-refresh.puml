@@ -14,31 +14,31 @@ if (Tokens saved?) then (No)
 else (Yes)
   |Android App|
   :Send GET /me with the\naccess token;
-  |PHP API|
+  |Express API|
   if (Access token\nvalid?) then (Yes)
     |Android App|
     :Open home screen of\nthe saved role;
     |Student|
     stop
   else (No)
-    |PHP API|
+    |Express API|
     :Return 401\nUnauthorized;
     |Android App|
     :Send POST\n/auth/refresh with the\nrefresh token;
-    |PHP API|
+    |Express API|
     :Receive refresh\nrequest;
-    |MySQL|
+    |PostgreSQL|
     :Find token hash: not\nexpired, not revoked;
-    |PHP API|
+    |Express API|
     if (Refresh token\nvalid?) then (No)
       |Android App|
       #MistyRose:Clear tokens; show\nLogin (session\nexpired);
       |Student|
       stop
     else (Yes)
-      |MySQL|
+      |PostgreSQL|
       :Revoke old token;\nstore new token hash;
-      |PHP API|
+      |Express API|
       :Return 200 with new\ntokens;
       |Android App|
       :Save new tokens;\nrepeat the first\nrequest;

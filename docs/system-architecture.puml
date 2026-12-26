@@ -1,40 +1,49 @@
 @startuml
-title Figure B-2. System Architecture Diagram
+title Figure B-2. System Architecture Diagram (Node.js / Express / PostgreSQL / Sequelize / Dual Deployment)
 
 actor "International Student" as Student
 actor "Admin" as Admin
 
-rectangle "Android Application (Kotlin, Jetpack Compose)" as Android {
-  rectangle "Jetpack Compose UI\n+ Navigation Compose" as UI
-  rectangle "ViewModel (MVVM)\nStateFlow UI state" as VM
-  rectangle "Repository" as Repo
-  database "Retrofit + OkHttp\n(Authenticator refreshes\ntokens)" as Retrofit
-  database "DataStore\naccess and refresh token" as DataStore
-  database "Local File Storage\nexported .txt files" as LocalStorage
-
-  UI --> VM
-  VM --> Repo
-  Repo --> Retrofit
-  Repo --> DataStore
-  Repo --> LocalStorage
+rectangle "Clients" as Clients {
+  rectangle "Android App\n(Kotlin, Jetpack Compose,\nMVVM, DataStore, Exports)" as Android
+  rectangle "Web / Postman /\nSwagger UI (/api-docs)" as WebClient
 }
 
-rectangle "Backend Server (XAMPP: Apache + PHP 8 + MySQL)" as Backend {
-  rectangle "PHP REST API\nRouter + Controllers" as Router
-  rectangle "Auth Middleware\nJWT + role check" as AuthMW
-  rectangle "Modules:\nAuth, Categories,\nPlaces, AI" as Modules
-  database "MySQL Database" as MySQL
-
-  Router -> AuthMW
-  AuthMW -> Modules
-  Modules -> MySQL
+rectangle "Gateway & Edge Layer (CPMK 4 & 5)" as Gateway {
+  rectangle "Vercel Edge Middleware\n(Request ID, Security Headers,\nCORS, Auth Pre-check)" as VercelEdge
+  rectangle "VPS Reverse Proxy (Nginx)\n+ Tailscale Private Network\n+ PM2 Process Manager" as VpsProxy
 }
 
-rectangle "Gemini API\n(Google, HTTPS)" as Gemini
+rectangle "Backend Server (Node.js 22 + Express.js)" as Backend {
+  rectangle "Routes\n(/api/v1/*, /api-docs)" as Routes
+  rectangle "Middlewares\n(Helmet, CORS, Rate Limiter,\nJWT Auth, RBAC, Validation, Multer)" as MW
+  rectangle "Controllers\n(HTTP request / response envelope)" as Controllers
+  rectangle "Services\n(Business logic, AI prompt & provider)" as Services
+  rectangle "Repositories\n(Data access abstraction)" as Repos
+  rectangle "Sequelize ORM\n(11 Models: 1:N & M:N)" as ORM
+
+  Routes -> MW
+  MW -> Controllers
+  Controllers -> Services
+  Services -> Repos
+  Repos -> ORM
+}
+
+database "PostgreSQL Database\n(Supabase Cloud / Local)\n11 Tables + Migrations + Seeders" as PG
+database "File Storage\n(Local uploads/ or\nSupabase Storage)" as Storage
+rectangle "AI Providers (HTTPS)\nOpenRouter.ai / Gemini API\n(Server-side API keys only)" as AI
 
 Student --> Android
 Admin --> Android
-Android --> Backend : "HTTP + JSON\nBearer JWT"
-Backend --> Gemini : "HTTPS\nAPI key kept on server"
+Student --> WebClient
+Admin --> WebClient
+
+Android --> Gateway : "HTTPS + JSON\nBearer JWT"
+WebClient --> Gateway : "HTTPS + JSON\nBearer JWT"
+
+Gateway --> Backend : "Proxied HTTP(S)"
+ORM --> PG : "pg / SSL"
+Services --> Storage : "Multer uploads"
+Services --> AI : "HTTPS (no PII sent)"
 
 @enduml

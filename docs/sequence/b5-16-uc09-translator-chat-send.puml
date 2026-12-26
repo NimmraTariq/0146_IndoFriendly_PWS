@@ -1,0 +1,46 @@
+@startuml
+title Figure B-16. Sequence Diagram for UC-09 AI Translator Chat (part 1 of 2): send message & translate
+
+autonumber
+
+actor Student
+participant "Client UI" as UI
+participant ViewModel as VM
+participant Repository as Repo
+participant "Express API\n(Routes → Service → Repo)" as API
+participant PostgreSQL as DB
+participant "OpenRouter /\nGemini API" as AI
+
+Student -> UI : Open or start chat session,\nselect mode & languages,\ntype message, tap Send
+UI -> VM : sendMessage(sessionId, text, mode, sourceLang, targetLang)
+VM -> Repo : postChatMessage(...)
+Repo -> API : POST /api/v1/chat/sessions/{id}/messages\n(Bearer JWT)
+API -> API : Verify JWT, require role STUDENT,\nvalidate text (1..1000 chars) & mode
+
+API -> DB : Verify session exists & user_id = me\nLoad recent chat_messages context
+alt Session not found or owned by another user
+  DB --> API : No row
+  API --> Repo : 404 Not Found
+  Repo --> VM : Error
+  VM --> UI : Show error message
+else Session valid
+  API -> DB : INSERT chat_messages (sender = USER, original_text)
+  API -> API : Build translation prompt with\nsession mode, source/target lang,\nand recent conversation history
+  API -> AI : HTTPS chat completion\n(server-side API key, 30s timeout)
+  alt AI provider error or timeout
+    AI --x API : Error / timeout
+    API --> Repo : 502 or 504 AI service unavailable\n(no assistant row saved)
+    Repo --> VM : Error
+    VM --> UI : Show error + Retry button
+  else Translation received
+    AI --> API : translated_text + cultural_note
+    API -> DB : INSERT chat_messages\n(sender = ASSISTANT, translated_text, cultural_note, provider)
+    API -> DB : UPDATE chat_sessions SET updated_at = NOW()
+    API --> Repo : 201 Created (userMessage, assistantMessage)
+    Repo --> VM : Success(messages)
+    VM --> UI : Render chat bubble + translation +\ncultural note + AI notice
+    UI --> Student : Display translated reply
+  end
+end
+
+@enduml

@@ -7,9 +7,9 @@ actor Student
 participant "Compose UI" as UI
 participant ViewModel as VM
 participant Repository as Repo
-participant "PHP API" as API
-participant MySQL as DB
-participant "Gemini API" as Gemini
+participant "Express API" as API
+participant PostgreSQL as DB
+participant "OpenRouter / Gemini API" as AIProvider
 
 Student -> UI : Choose topic, type question,\ntap Ask
 UI -> VM : onAsk(question, topic)
@@ -20,13 +20,13 @@ API -> API : Verify JWT,\nrequire role STUDENT
 API -> API : Build prompt (casual\nIndonesian instruction +\nquestion)
 API -> Gemini : generateContent (API key stored on server)
 
-alt Gemini error or timeout
-  Gemini --x API : Error or no response
+alt AI provider error or timeout
+  AIProvider --x API : Error or no response
   API --> Repo : 502 or 504 AI service\nunavailable (nothing saved)
   Repo --> VM : Error
   VM --> UI : Show error and Retry button
 else Answer received
-  Gemini --> API : Answer text
+  AIProvider --> API : Answer text
   API -> DB : INSERT ai_explanations\n(user_id, topic, question, answer)
   DB --> API : id, created_at
   API --> Repo : 201 Created (entry)

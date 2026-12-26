@@ -8,16 +8,16 @@ start
 |Android App|
 :Show loading; GET\n/categories and GET\n/places with filters;
 
-|PHP API|
+|Express API|
 if (JWT valid (any\nrole)?) then (No)
   |Android App|
   #MistyRose:Show error (401);
   |Student or Admin|
   stop
 else (Yes)
-  |MySQL|
+  |PostgreSQL|
   :SELECT categories and\nplaces (filters\ncombined with AND);
-  |PHP API|
+  |Express API|
   :Return 200 with\ncategories and places;
   |Android App|
   if (Any places match?) then (No)

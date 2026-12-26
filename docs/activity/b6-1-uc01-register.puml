@@ -8,15 +8,15 @@ start
 |Android App|
 :Validate input on the\ndevice;
 if (Input valid?) then (Yes)
-  |PHP API|
+  |Express API|
   :Receive POST\n/auth/register;\nvalidate fields;
-  |MySQL|
+  |PostgreSQL|
   :Check whether the\nemail is already used;
-  |PHP API|
+  |Express API|
   if (Fields valid and\nemail free?) then (Yes)
-    |MySQL|
+    |PostgreSQL|
     :Insert user (role\nStudent, hashed\npassword);
-    |PHP API|
+    |Express API|
     :Return 201 with the\nuser data;
     |Android App|
     :Show success; open the\nLogin screen;

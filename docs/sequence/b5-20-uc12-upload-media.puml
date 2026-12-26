@@ -1,0 +1,45 @@
+@startuml
+title Figure B-20. Sequence Diagram for UC-12 Upload & Manage Place Media (Multer, CRUDS)
+
+autonumber
+
+actor Admin
+participant "Client UI" as UI
+participant "Express API\n(Multer + Service + Repo)" as API
+participant "File Storage\n(uploads/ or Supabase)" as Storage
+participant PostgreSQL as DB
+
+Admin -> UI : Choose image file, optional place_id & caption,\ntap Upload
+UI -> API : POST /api/v1/media (multipart/form-data, Bearer JWT)
+API -> API : Verify JWT, require role ADMIN
+API -> API : Multer validates MIME type (jpeg/png/webp)\nand max size (<= 5 MB)
+
+alt Invalid type or file too large
+  API --> UI : 422 or 413 Validation error
+else Valid file
+  API -> Storage : Save file with safe generated stored_name
+  Storage --> API : storage_path, public_url
+  API -> DB : INSERT media_files\n(uploaded_by, place_id, metadata, caption)
+  DB --> API : Created metadata row
+  API --> UI : 201 Created (media metadata)
+end
+
+Admin -> UI : Browse / search uploaded media
+UI -> API : GET /api/v1/media?q=&place_id= (Bearer JWT)
+API -> DB : SELECT media_files WHERE filters ORDER BY created_at DESC
+DB --> API : Media rows
+API --> UI : 200 media list
+
+Admin -> UI : Update caption or linked place_id
+UI -> API : PATCH /api/v1/media/{id} { caption, place_id }
+API -> DB : UPDATE media_files WHERE id = ?
+DB --> API : Updated row (or 404)
+API --> UI : 200 Updated media
+
+Admin -> UI : Delete media (after confirmation)
+UI -> API : DELETE /api/v1/media/{id}
+API -> DB : DELETE FROM media_files WHERE id = ?
+API -> Storage : Delete physical file
+API --> UI : 200 Deleted
+
+@enduml

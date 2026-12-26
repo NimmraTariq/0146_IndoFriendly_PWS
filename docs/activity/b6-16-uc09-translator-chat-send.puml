@@ -1,0 +1,55 @@
+@startuml
+title Figure B-35. Activity Diagram for UC-09 AI Translator Chat (part 1 of 2): send message & translate
+
+|Student|
+start
+:Open or create chat session;\nselect mode & source/target\nlanguages; type text and send;
+
+|Client UI|
+:Validate message\n(1..1000 chars);
+if (Message valid?) then (No)
+  |Student|
+  :See validation message;
+  stop
+else (Yes)
+  |Client UI|
+  :Show typing/loading;\nPOST /chat/sessions/{id}/messages;
+  |Express API|
+  if (JWT valid and\nrole Student?) then (No)
+    |Client UI|
+    #MistyRose:Show error (401 or 403);
+    stop
+  else (Yes)
+    |PostgreSQL|
+    :Verify session ownership;\nload recent history;
+    |Express API|
+    if (Session owned\nby user?) then (No)
+      |Client UI|
+      #MistyRose:Show error (404 not found);
+      stop
+    else (Yes)
+      |PostgreSQL|
+      :INSERT USER message\n(chat_messages);
+      |Express API|
+      :Build prompt with mode,\nlanguages & chat context;
+      |OpenRouter / Gemini API|
+      :Generate translation\n& cultural note (30s limit);
+      |Express API|
+      if (Reply received\nin time?) then (No)
+        |Client UI|
+        #MistyRose:Show error (502/504)\nwith Retry button;
+        stop
+      else (Yes)
+        |PostgreSQL|
+        :INSERT ASSISTANT message;\nUPDATE session updated_at;
+        |Express API|
+        :Return 201 Created;
+        |Client UI|
+        :Render translation, cultural\nnote & AI disclaimer;
+        stop
+      endif
+    endif
+  endif
+endif
+
+@enduml

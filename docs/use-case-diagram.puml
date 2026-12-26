@@ -1,37 +1,46 @@
 @startuml
-title Figure B-1. Use Case Diagram
+title Figure B-1. Use Case Diagram (PWS + UCP 2 + AI Translator Chat)
 
 left to right direction
 skinparam packageStyle rectangle
 
 actor "International\nStudent" as Student <<actor>>
 actor "Admin" as Admin <<actor>>
-actor "Gemini API" as Gemini <<external system>>
+actor "OpenRouter.ai /\nGemini API" as AIProvider <<external system>>
 
 rectangle "IndoFriendly System" {
-  usecase "UC-08 Export AI History\nto Local File" as UC08
   usecase "UC-01\nRegister" as UC01
-  usecase "UC-02\nLogin" as UC02
+  usecase "UC-02\nLogin &\nSilent Refresh" as UC02
   usecase "UC-03\nLogout" as UC03
-  usecase "UC-07 Manage Places\n(add, edit, delete)" as UC07
+  usecase "UC-04\nAsk AI\n(Single-Turn Q&A)" as UC04
   usecase "UC-05 Manage AI History\n(view, search, edit note, delete)" as UC05
-  usecase "UC-06 Browse and Search\nLocal Guide" as UC06
-  usecase "UC-04\nAsk AI" as UC04
+  usecase "UC-06 Browse and Search\nLocal Guide (+ tags)" as UC06
+  usecase "UC-07 Manage Places\n(add, edit, delete, link tags)" as UC07
+  usecase "UC-08 Export AI History\nto Local File" as UC08
+  usecase "UC-09 AI Translator Chat\n(sessions, multi-turn, CRUDS)" as UC09
+  usecase "UC-10 Manage Categories\n& Tags (CRUDS)" as UC10
+  usecase "UC-11 Manage Place\nBookmarks (CRUDS)" as UC11
+  usecase "UC-12 Upload & Manage\nPlace Media (Multer, CRUDS)" as UC12
 }
 
-Student -- UC08
 Student -- UC01
 Student -- UC02
 Student -- UC03
+Student -- UC04
 Student -- UC05
 Student -- UC06
-Student -- UC04
+Student -- UC08
+Student -- UC09
+Student -- UC11
 
 UC02 -- Admin
 UC03 -- Admin
-UC07 -- Admin
 UC06 -- Admin
+UC07 -- Admin
+UC10 -- Admin
+UC12 -- Admin
 
-UC04 -- Gemini
+UC04 -- AIProvider
+UC09 -- AIProvider
 
 @enduml

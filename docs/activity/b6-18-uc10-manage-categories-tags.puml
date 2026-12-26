@@ -1,0 +1,46 @@
+@startuml
+title Figure B-37. Activity Diagram for UC-10 Manage Categories & Tags (CRUDS + M:N)
+
+|Admin|
+start
+:Open Categories or Tags\nmanagement; choose action;
+
+|Client UI|
+:Call /api/v1/categories\nor /api/v1/tags;
+
+|Express API|
+if (JWT valid?) then (No)
+  |Client UI|
+  #MistyRose:Show error (401);
+  stop
+else (Yes)
+  if (Write action?) then (No - Read/Search)
+    |PostgreSQL|
+    :SELECT rows with\nfilters & place_count;
+    |Client UI|
+    :Display list;
+    stop
+  else (Yes - Create/Update/Delete)
+    |Express API|
+    if (Role is ADMIN?) then (No)
+      |Client UI|
+      #MistyRose:Show error (403 Forbidden);
+      stop
+    else (Yes)
+      |PostgreSQL|
+      if (Constraint OK?) then (No)
+        |Client UI|
+        #MistyRose:Show error\n(404 / 409 / 422);
+        stop
+      else (Yes)
+        |PostgreSQL|
+        :INSERT / UPDATE / DELETE\n(categories RESTRICT;\ntags CASCADE place_tags);
+        |Client UI|
+        :Show success & refresh;
+        stop
+      endif
+    endif
+  endif
+endif
+
+@enduml

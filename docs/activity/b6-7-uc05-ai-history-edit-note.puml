@@ -14,25 +14,25 @@ if (Note valid?) then (No)
 else (Yes)
   |Android App|
   :Send PATCH\n/ai/history/{id};
-  |PHP API|
+  |Express API|
   if (JWT valid and\nrole Student?) then (No)
     |Android App|
     #MistyRose:Show error (401 or\n403);
     |Student|
     stop
   else (Yes)
-    |MySQL|
+    |PostgreSQL|
     :Find entry by id;
-    |PHP API|
+    |Express API|
     if (Entry exists and\nbelongs to the\nuser?) then (No)
       |Android App|
       #MistyRose:Show error (404 not\nfound);
       |Student|
       stop
     else (Yes)
-      |MySQL|
+      |PostgreSQL|
       :UPDATE personal_note;
-      |PHP API|
+      |Express API|
       :Return 200 with the\nupdated entry;
       |Android App|
       :Show the updated note;

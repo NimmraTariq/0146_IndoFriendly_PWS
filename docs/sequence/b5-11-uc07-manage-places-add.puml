@@ -7,8 +7,8 @@ actor Admin
 participant "Compose UI" as UI
 participant ViewModel as VM
 participant Repository as Repo
-participant "PHP API" as API
-participant MySQL as DB
+participant "Express API" as API
+participant PostgreSQL as DB
 
 Admin -> UI : In Manage Places tap Add,\nfill form, tap Save
 UI -> VM : onSavePlace(form)
@@ -28,7 +28,7 @@ else Admin
     Repo --> VM : Error(fields)
     VM --> UI : Show field errors
   else Valid
-    API -> DB : INSERT places (created_by\n= admin id)
+    API -> DB : INSERT places (created_by\n= admin id) + optional place_tags (tagIds)
     DB --> API : New place id
     API --> Repo : 201 Created
     Repo --> VM : Success

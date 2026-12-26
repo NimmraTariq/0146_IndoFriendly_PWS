@@ -8,23 +8,23 @@ start
 |Android App|
 :Show loading; GET\n/places/{id};
 
-|PHP API|
+|Express API|
 if (JWT valid (any\nrole)?) then (No)
   |Android App|
   #MistyRose:Show error (401);
   |Student or Admin|
   stop
 else (Yes)
-  |MySQL|
+  |PostgreSQL|
   :SELECT place JOIN\ncategory;
-  |PHP API|
+  |Express API|
   if (Place found?) then (No)
     |Android App|
     #MistyRose:Show 'Place not found'\n(404);
     |Student or Admin|
     stop
   else (Yes)
-    |PHP API|
+    |Express API|
     :Return 200 with the\nfull place;
     |Android App|
     :Show name, category,\naddress, area,\ndescription, price\nlevel, country or\ntaste, hours, contact;

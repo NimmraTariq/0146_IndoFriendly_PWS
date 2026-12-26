@@ -7,8 +7,8 @@ actor Admin
 participant "Compose UI" as UI
 participant ViewModel as VM
 participant Repository as Repo
-participant "PHP API" as API
-participant MySQL as DB
+participant "Express API" as API
+participant PostgreSQL as DB
 
 Admin -> UI : Tap Delete on a place
 UI --> Admin : Ask for confirmation
