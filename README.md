@@ -89,7 +89,7 @@ npm run lint:syntax
 | --- | --- | --- |
 | **M0** | Requirements alignment, stack conversion, 44 diagrams, README | Complete |
 | **M1** | 11 Sequelize models, 9 migrations, 4 seeders, layered Express core, JWT/RBAC/rate-limit middlewares, Swagger baseline, Vercel gateway baseline, Jest/Supertest suite | Complete (live PG migration pending DB credentials) |
-| **M2** | Auth & RBAC API (`register`, `login`, `refresh`, `logout`, `/me`) | Pending |
+| **M2** | Auth & RBAC API (`register`, `login`, `refresh`, `logout`, `/me`) | Complete (32/32 tests passing; live PG pending DB credentials) |
 | **M3** | Local Guide, Categories, Tags (M:N) & Bookmarks CRUDS | Pending |
 | **M4** | AI Assistant (`ai_explanations`) & Multi-Turn **AI Translator Chat** (`chat_sessions`/`chat_messages`) | Pending |
 | **M5** | Multer File Upload & Media CRUDS (`media_files`) | Pending |
@@ -104,3 +104,4 @@ npm run lint:syntax
 | --- | --- |
 | 2026-12-26 | Initialized repo, baselined PAM SRS v0.2, generated roadmap and initial 34 diagrams. |
 | 2026-12-27 | Converted backend to Node.js + Express + PostgreSQL + Sequelize to meet PWS Slides & UCP 2 OBE Rubric. Added AI Translator Chat, M:N tags, bookmarks, and Multer media models (11 tables total). Updated all 44 diagrams, Swagger baseline, Vercel gateway baseline, and Milestone 1 Jest/Supertest suite. |
+| 2026-12-27 | Completed Milestone 2 (Auth & RBAC API): validation middleware, auth validators, `UserRepository`, `AuthTokenRepository` (transactional rotation), `AuthService`, `AuthController`, `MeController`, `/api/v1/auth/*` + `/api/v1/me` routes with `authLimiter` & JWT guard, Swagger schemas/docs, and unit + integration tests (32/32 passing). |

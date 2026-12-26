@@ -107,15 +107,15 @@
 
 **Traceability:** CPMK 3, CPMK 4 (20%); `FR-001`–`FR-012`
 
-- [ ] Request validation middleware (e.g., `zod` or `express-validator` returning uniform `422` field errors)
-- [ ] Auth repository, service, controller, routes:
-  - [ ] `POST /api/v1/auth/register` (force `STUDENT`, `bcryptjs`, `409` duplicate email, `422` invalid, `authLimiter`)
-  - [ ] `POST /api/v1/auth/login` (`401` uniform error, 15-min HS256 JWT + 7-day opaque refresh token SHA-256 hashed in `auth_tokens`)
-  - [ ] `POST /api/v1/auth/refresh` (atomic rotation & revocation, `401` on invalid/revoked/expired)
-  - [ ] `POST /api/v1/auth/logout` (idempotent revocation setting `revoked_at`)
-  - [ ] `GET /api/v1/me` (protected, returns authenticated profile)
-- [ ] Document all Auth endpoints in Swagger `/api-docs`
-- [ ] Jest + Supertest integration tests for Auth, JWT expiry/tampering, refresh rotation, and RBAC
+- [x] Request validation middleware (`src/middlewares/validate.js` & `src/validators/auth.validator.js` returning uniform `422` field errors)
+- [x] Auth repository, service, controller, routes:
+  - [x] `POST /api/v1/auth/register` (force `STUDENT`, reject `role` with `422`, `bcryptjs`, `409` duplicate email, `authLimiter`)
+  - [x] `POST /api/v1/auth/login` (`401` uniform error, 15-min HS256 JWT + 7-day opaque refresh token SHA-256 hashed in `auth_tokens`)
+  - [x] `POST /api/v1/auth/refresh` (atomic rotation & revocation via Sequelize transaction, `401` on invalid/revoked/expired)
+  - [x] `POST /api/v1/auth/logout` (idempotent revocation setting `revoked_at`)
+  - [x] `GET /api/v1/me` (protected, returns authenticated profile without `password_hash`)
+- [x] Document all Auth & Profile endpoints in Swagger `/api-docs`
+- [x] Jest + Supertest unit & integration tests for Auth, JWT expiry/tampering, refresh rotation, and RBAC (32/32 tests passing)
 
 ---
 
