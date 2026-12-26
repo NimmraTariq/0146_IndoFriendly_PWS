@@ -10,14 +10,13 @@ const chatMessageRepository = require('../../src/repositories/chatMessage.reposi
 const { validateAsk, validateUpdateNote } = require('../../src/validators/ai.validator');
 const { validateCreateSession, validateSendMessage } = require('../../src/validators/chat.validator');
 
-describe('Milestone 4 Unit — AI Provider, AiService & ChatService', () => {
+describe('Milestone 4 Unit — Gemini AI Provider, AiService & ChatService', () => {
   const originalFetch = global.fetch;
 
   beforeEach(() => {
     jest.restoreAllMocks();
-    env.ai.provider = 'openrouter';
-    env.ai.openrouter.apiKey = 'test-openrouter-key';
     env.ai.gemini.apiKey = 'test-gemini-key';
+    env.ai.gemini.model = 'gemini-3.5-flash-lite';
   });
 
   afterEach(() => {
@@ -37,20 +36,23 @@ describe('Milestone 4 Unit — AI Provider, AiService & ChatService', () => {
     expect(validateSendMessage({ body: { text: '' } }).text).toBeDefined();
   });
 
-  test('AiProviderService calls OpenRouter without PII and returns answer', async () => {
+  test('AiProviderService calls Gemini API without PII and returns answer', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ choices: [{ message: { content: 'Aku laper banget!' } }] }),
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: 'Aku laper banget!' }] } }],
+      }),
     });
 
     const result = await aiProviderService.askExplanation({ topic: 'TRANSLATION', question: 'I am starving' });
-    expect(result).toEqual({ answer: 'Aku laper banget!', provider: 'OPENROUTER' });
+    expect(result).toEqual({ answer: 'Aku laper banget!', provider: 'GEMINI' });
+    expect(global.fetch.mock.calls[0][0]).toContain('/models/gemini-3.5-flash-lite:generateContent');
     const bodySent = JSON.parse(global.fetch.mock.calls[0][1].body);
     expect(JSON.stringify(bodySent)).not.toMatch(/email|password/i);
   });
 
-  test('AiProviderService supports Gemini API and parses JSON translation chat', async () => {
-    env.ai.provider = 'gemini';
+  test('AiProviderService parses JSON translation chat from Gemini', async () => {
+    env.ai.gemini.model = 'models/gemini-3.5-flash-lite';
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -71,6 +73,7 @@ describe('Milestone 4 Unit — AI Provider, AiService & ChatService', () => {
       history: [{ sender: 'USER', original_text: 'Hi' }],
       text: 'Unsweetened iced tea please',
     });
+    expect(global.fetch.mock.calls[0][0]).toContain('/models/gemini-3.5-flash-lite:generateContent');
     expect(res).toEqual({
       translated_text: 'Es teh tawar ya',
       cultural_note: 'Polite at warung',
@@ -89,7 +92,7 @@ describe('Milestone 4 Unit — AI Provider, AiService & ChatService', () => {
       status: 502,
     });
 
-    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [] }) });
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ candidates: [] }) });
     await expect(aiProviderService.askExplanation({ topic: 'CULTURE', question: 'Salim?' })).rejects.toMatchObject({
       status: 502,
     });

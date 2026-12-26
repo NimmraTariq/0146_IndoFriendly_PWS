@@ -44,15 +44,10 @@ const env = {
   },
 
   ai: {
-    provider: (process.env.AI_PROVIDER || 'openrouter').toLowerCase(),
     timeoutMs: toInt(process.env.AI_TIMEOUT_MS, 30000),
-    openrouter: {
-      apiKey: process.env.OPENROUTER_API_KEY || '',
-      model: process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-001',
-    },
     gemini: {
       apiKey: process.env.GEMINI_API_KEY || '',
-      model: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
+      model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     },
   },
 

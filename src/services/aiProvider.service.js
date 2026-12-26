@@ -23,8 +23,8 @@ function buildChatSystemInstruction(mode, sourceLang, targetLang) {
   );
 }
 
-function getActiveProvider() {
-  return env.ai.provider === 'gemini' ? 'GEMINI' : 'OPENROUTER';
+function normalizeModelName(model) {
+  return String(model || 'gemini-3.5-flash-lite').trim().replace(/^models\//, '');
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {
@@ -42,45 +42,15 @@ async function fetchWithTimeout(url, options, timeoutMs) {
   }
 }
 
-async function callOpenRouter(messages) {
-  const { apiKey, model } = env.ai.openrouter;
-  if (!apiKey) {
-    throw new ApiError(502, 'AI service is not configured (OPENROUTER_API_KEY missing)');
-  }
-
-  const response = await fetchWithTimeout(
-    'https://openrouter.ai/api/v1/chat/completions',
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({ model, messages }),
-    },
-    env.ai.timeoutMs
-  );
-
-  if (!response.ok) {
-    throw new ApiError(502, `AI service returned status ${response.status}`);
-  }
-
-  const payload = await response.json();
-  const text = payload?.choices?.[0]?.message?.content;
-  if (!text || !String(text).trim()) {
-    throw new ApiError(502, 'AI service returned an empty answer');
-  }
-  return String(text).trim();
-}
-
 async function callGemini(systemInstruction, contents) {
   const { apiKey, model } = env.ai.gemini;
   if (!apiKey) {
     throw new ApiError(502, 'AI service is not configured (GEMINI_API_KEY missing)');
   }
 
+  const normalizedModel = normalizeModelName(model);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
+    normalizedModel
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const response = await fetchWithTimeout(
@@ -129,53 +99,29 @@ function parseTranslationPayload(rawText) {
 
 class AiProviderService {
   getProviderName() {
-    return getActiveProvider();
+    return 'GEMINI';
   }
 
   async askExplanation({ topic, question }) {
-    const provider = getActiveProvider();
     const userPrompt = `Topic: ${topic}\nQuestion: ${question}`;
-
-    if (provider === 'GEMINI') {
-      const answer = await callGemini(EXPLANATION_SYSTEM_INSTRUCTION, [
-        { role: 'user', parts: [{ text: userPrompt }] },
-      ]);
-      return { answer, provider };
-    }
-
-    const answer = await callOpenRouter([
-      { role: 'system', content: EXPLANATION_SYSTEM_INSTRUCTION },
-      { role: 'user', content: userPrompt },
+    const answer = await callGemini(EXPLANATION_SYSTEM_INSTRUCTION, [
+      { role: 'user', parts: [{ text: userPrompt }] },
     ]);
-    return { answer, provider };
+    return { answer, provider: 'GEMINI' };
   }
 
   async translateChat({ mode, sourceLang, targetLang, history = [], text }) {
-    const provider = getActiveProvider();
     const systemPrompt = buildChatSystemInstruction(mode, sourceLang, targetLang);
 
-    let rawText;
-    if (provider === 'GEMINI') {
-      const contents = history.map((msg) => ({
-        role: msg.sender === 'ASSISTANT' ? 'model' : 'user',
-        parts: [{ text: msg.sender === 'ASSISTANT' ? msg.translated_text || msg.original_text : msg.original_text }],
-      }));
-      contents.push({ role: 'user', parts: [{ text }] });
-      rawText = await callGemini(systemPrompt, contents);
-    } else {
-      const messages = [{ role: 'system', content: systemPrompt }];
-      for (const msg of history) {
-        messages.push({
-          role: msg.sender === 'ASSISTANT' ? 'assistant' : 'user',
-          content: msg.sender === 'ASSISTANT' ? msg.translated_text || msg.original_text : msg.original_text,
-        });
-      }
-      messages.push({ role: 'user', content: text });
-      rawText = await callOpenRouter(messages);
-    }
+    const contents = history.map((msg) => ({
+      role: msg.sender === 'ASSISTANT' ? 'model' : 'user',
+      parts: [{ text: msg.sender === 'ASSISTANT' ? msg.translated_text || msg.original_text : msg.original_text }],
+    }));
+    contents.push({ role: 'user', parts: [{ text }] });
 
+    const rawText = await callGemini(systemPrompt, contents);
     const parsed = parseTranslationPayload(rawText);
-    return { ...parsed, provider };
+    return { ...parsed, provider: 'GEMINI' };
   }
 }
 

@@ -32,7 +32,7 @@ describe('Milestone 4 Integration — /api/v1/ai and /api/v1/chat Translator Cha
   test('AI ask + history CRUDS works end-to-end', async () => {
     jest.spyOn(aiProviderService, 'askExplanation').mockResolvedValue({
       answer: 'Makan yuk!',
-      provider: 'OPENROUTER',
+      provider: 'GEMINI',
     });
     jest.spyOn(aiExplanationRepository, 'create').mockResolvedValue({
       id: 1,
@@ -97,12 +97,12 @@ describe('Milestone 4 Integration — /api/v1/ai and /api/v1/chat Translator Cha
         sender: 'ASSISTANT',
         translated_text: 'Jangan pedas ya',
         cultural_note: 'Casual and friendly',
-        provider: 'OPENROUTER',
+        provider: 'GEMINI',
       });
     jest.spyOn(aiProviderService, 'translateChat').mockResolvedValue({
       translated_text: 'Jangan pedas ya',
       cultural_note: 'Casual and friendly',
-      provider: 'OPENROUTER',
+      provider: 'GEMINI',
     });
 
     const created = await request(app)
