@@ -1,9 +1,24 @@
-# Secrets and local configuration (never commit real credentials or API keys)
-config/config.php
-.env
-
 # Dependencies
-vendor/
+node_modules/
+
+# Environment variables and legacy local secrets (never commit real secrets or API keys)
+.env
+.env.*
+!.env.example
+config/config.php
+
+# Testing and coverage
+coverage/
+
+# Local uploaded files
+uploads/
+
+# Deployment artifacts
+.vercel/
+
+# Logs
+*.log
+npm-debug.log*
 
 # OS files
 .DS_Store

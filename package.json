@@ -1,0 +1,57 @@
+{
+  "name": "indofriendly-backend",
+  "version": "1.0.0",
+  "description": "IndoFriendly RESTful API — Node.js, Express.js, PostgreSQL, Sequelize ORM, JWT/RBAC, AI Translator Chat (OpenRouter/Gemini), Swagger/OpenAPI, Jest/Supertest",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
+    "db:migrate": "sequelize-cli db:migrate",
+    "db:migrate:undo": "sequelize-cli db:migrate:undo",
+    "db:migrate:undo:all": "sequelize-cli db:migrate:undo:all",
+    "db:seed": "sequelize-cli db:seed:all",
+    "db:seed:undo": "sequelize-cli db:seed:undo:all",
+    "lint:syntax": "node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(p.join(d,e.name)):e.name.endsWith('.js')?[p.join(d,e.name)]:[]);const files=[...walk('src'),...walk('api'),...walk('tests'),'middleware.js'].filter(f=>fs.existsSync(f));for(const f of files){cp.execFileSync(process.execPath,['--check',f]);}console.log('Syntax OK:',files.length,'files');\""
+  },
+  "keywords": [
+    "indofriendly",
+    "express",
+    "postgresql",
+    "sequelize",
+    "swagger",
+    "jwt",
+    "rbac",
+    "ai-translator",
+    "openrouter",
+    "gemini"
+  ],
+  "author": "Nimra Tariq",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "indofriendly-backend": "file:",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
+    "pg-hstore": "^2.3.4",
+    "sequelize": "^6.37.5",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.9",
+    "sequelize-cli": "^6.6.2",
+    "supertest": "^7.0.0"
+  }
+}
