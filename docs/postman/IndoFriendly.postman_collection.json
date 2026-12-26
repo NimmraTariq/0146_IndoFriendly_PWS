@@ -1,0 +1,288 @@
+{
+  "info": {
+    "name": "IndoFriendly Backend API",
+    "description": "Complete Postman collection for IndoFriendly (PWS + UCP 2 + PAM SRS v0.2 + AI Translator Chat).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "1. System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/v1/health" }
+        },
+        {
+          "name": "OpenAPI Spec (JSON)",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api-docs.json" }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth & Profile",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aisha Rahman\",\n  \"email\": \"aisha@example.com\",\n  \"home_country\": \"Malaysia\",\n  \"password\": \"Student123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Login (saves tokens)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data) {",
+                  "  pm.environment.set('accessToken', res.data.accessToken);",
+                  "  pm.environment.set('refreshToken', res.data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aisha@example.com\",\n  \"password\": \"Student123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Refresh Token (rotates)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data) {",
+                  "  pm.environment.set('accessToken', res.data.accessToken);",
+                  "  pm.environment.set('refreshToken', res.data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/refresh"
+          }
+        },
+        {
+          "name": "Get Own Profile (/me)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/me" }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Categories & Tags (M:N)",
+      "item": [
+        { "name": "List Categories", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/categories" } },
+        {
+          "name": "Create Category (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Halal Bakeries\",\n  \"group_type\": \"RESTAURANT\",\n  \"description\": \"Affordable halal bakeries near campus.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/categories"
+          }
+        },
+        { "name": "List Tags", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/tags" } },
+        {
+          "name": "Create Tag (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"24 Hours\"\n}" },
+            "url": "{{baseUrl}}/api/v1/tags"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Places (Local Guide CRUDS)",
+      "item": [
+        {
+          "name": "List & Filter Places",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/places?q=&category_id=&price_level=&tag="
+          }
+        },
+        { "name": "Get Place Detail", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/places/1" } },
+        {
+          "name": "Create Place (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Warung Mahasiswa UMY\",\n  \"category_id\": 5,\n  \"address\": \"Jl. Brawijaya, Tamantirto\",\n  \"area\": \"Kasihan\",\n  \"description\": \"Student eatery serving Indonesian staples.\",\n  \"price_level\": \"BUDGET\",\n  \"country_or_cuisine\": \"Indonesia\",\n  \"taste_tag\": \"spicy\",\n  \"opening_hours\": \"08:00 - 21:00\",\n  \"tagIds\": [1, 2, 3]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/places"
+          }
+        },
+        {
+          "name": "Update Place (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"price_level\": \"MODERATE\",\n  \"tagIds\": [1, 2]\n}" },
+            "url": "{{baseUrl}}/api/v1/places/1"
+          }
+        },
+        { "name": "Delete Place (ADMIN)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/places/1" } }
+      ]
+    },
+    {
+      "name": "5. Bookmarks (STUDENT CRUDS)",
+      "item": [
+        { "name": "List Bookmarks", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/bookmarks" } },
+        {
+          "name": "Add Bookmark",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"place_id\": 1,\n  \"note\": \"Go early for fresh vegetables\"\n}" },
+            "url": "{{baseUrl}}/api/v1/bookmarks"
+          }
+        },
+        {
+          "name": "Update Bookmark Note",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"note\": \"Updated reminder\"\n}" },
+            "url": "{{baseUrl}}/api/v1/bookmarks/1"
+          }
+        },
+        { "name": "Delete Bookmark", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/bookmarks/1" } }
+      ]
+    },
+    {
+      "name": "6. AI Assistant (Single-Turn CRUDS)",
+      "item": [
+        {
+          "name": "Ask AI",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"TRANSLATION\",\n  \"question\": \"How do students casually ask for the bill?\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/ai/ask"
+          }
+        },
+        { "name": "List AI History", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/ai/history?q=&topic=" } },
+        {
+          "name": "Update Personal Note",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"personal_note\": \"Practice at warung\"\n}" },
+            "url": "{{baseUrl}}/api/v1/ai/history/1"
+          }
+        },
+        { "name": "Delete AI Entry", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/ai/history/1" } }
+      ]
+    },
+    {
+      "name": "7. AI Translator Chat (Multi-Turn CRUDS)",
+      "item": [
+        {
+          "name": "List Chat Sessions",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/chat/sessions?q=&mode=" }
+        },
+        {
+          "name": "Create Chat Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Ordering at Warung\",\n  \"source_lang\": \"en\",\n  \"target_lang\": \"id\",\n  \"mode\": \"CASUAL_TRANSLATE\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/chat/sessions"
+          }
+        },
+        { "name": "Get Session with Messages", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/chat/sessions/1" } },
+        {
+          "name": "Send Message & Translate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Can I get iced tea without sugar?\"\n}" },
+            "url": "{{baseUrl}}/api/v1/chat/sessions/1/messages"
+          }
+        },
+        {
+          "name": "Update Session",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"mode\": \"FORMAL_TRANSLATE\"\n}" },
+            "url": "{{baseUrl}}/api/v1/chat/sessions/1"
+          }
+        },
+        { "name": "Delete Session", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/chat/sessions/1" } }
+      ]
+    },
+    {
+      "name": "8. Media Upload (Multer CRUDS)",
+      "item": [
+        { "name": "List Media", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/media" } },
+        {
+          "name": "Upload Image (ADMIN)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" },
+                { "key": "place_id", "value": "1", "type": "text" },
+                { "key": "caption", "value": "Storefront photo", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/media"
+          }
+        },
+        { "name": "Delete Media (ADMIN)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/media/1" } }
+      ]
+    }
+  ]
+}
